@@ -13,3 +13,15 @@ std::ostream& operator<<(std::ostream& os, const Money& m) {
     os.fill(fill);
     return os;
 }
+
+// Читаємо в локальні змінні, суму змінюємо лише після успіху.
+std::istream& operator>>(std::istream& is, Money& m) {
+    long long h = 0;
+    char dot = 0;
+    int c = 0;
+    if (is >> h >> dot >> c && dot == '.' && c >= 0 && c < 100)
+        m = Money(h, c);
+    else
+        is.setstate(std::ios::failbit); // об'єкт не змінено
+    return is;
+}

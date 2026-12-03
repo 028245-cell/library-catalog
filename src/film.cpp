@@ -165,3 +165,19 @@ std::ostream& operator<<(std::ostream& os, const Film& f) {
     return os << std::quoted(f.title()) << ' ' << std::quoted(f.director()) << ' '
               << f.year() << ' ' << f.durationMin();
 }
+
+// Читаємо в локальні змінні, фільм змінюємо лише після успіху.
+std::istream& operator>>(std::istream& is, Film& f) {
+    std::string title, director;
+    int year = 0, minutes = 0;
+    if (is >> std::quoted(title) >> std::quoted(director) >> year >> minutes) {
+        try {
+            f = Film{title, director, year, minutes};
+        } catch (const std::exception&) {
+            is.setstate(std::ios::failbit); // значення поза межами
+        }
+    } else {
+        is.setstate(std::ios::failbit); // формат порушено, фільм не змінено
+    }
+    return is;
+}
