@@ -44,6 +44,7 @@ ActorList::ActorList(const ActorList& other)
     for (std::size_t i = 0; i < size_; ++i) {
         items_[i] = other.items_[i]; // поелементна копія
     }
+    ++copies;
 }
 
 void swap(ActorList& a, ActorList& b) noexcept {
@@ -56,4 +57,19 @@ ActorList& ActorList::operator=(const ActorList& rhs) {
     ActorList copy(rhs); // якщо new кине виняток, *this не зміниться
     swap(*this, copy);
     return *this;        // старий блок звільнить деструктор copy
+}
+
+ActorList::ActorList(ActorList&& other) noexcept
+    : items_(other.items_), size_(other.size_),
+      capacity_(other.capacity_) {
+    other.items_ = nullptr; // джерело лишається живим,
+    other.size_ = 0;        // але вже без ресурсу
+    other.capacity_ = 0;
+    ++moves;
+}
+
+ActorList& ActorList::operator=(ActorList&& rhs) noexcept {
+    ActorList tmp(std::move(rhs)); // rhs лишається порожнім
+    swap(*this, tmp);
+    return *this; // старий блок звільнить деструктор tmp
 }

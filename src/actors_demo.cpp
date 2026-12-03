@@ -1,23 +1,14 @@
 #include "actor_list.h"
 
 #include <iostream>
+#include <vector>
 
 int main() {
-    ActorList a(4);
-    a.add("Іван Миколайчук");
-    a.add("Лариса Кадочникова");
-
-    ActorList b(4);
-    b.add("Тетяна Бестаєва");
-    b = a; // присвоєння звичайному об'єкту
-    std::cout << "b: " << b.size() << '\n';
-
-    ActorList empty;
-    empty = a; // присвоєння порожньому об'єкту
-    std::cout << "empty: " << empty.size() << '\n';
-
-    std::cout << "до a = a: " << a.size() << '\n';
-    a = a; // самоприсвоєння
-    std::cout << "після a = a: " << a.size() << '\n';
+    std::vector<ActorList> v; // без reserve
+    for (int i = 0; i < 8; ++i) {
+        v.push_back(ActorList(2));
+    }
+    std::cout << "копіювань: " << ActorList::copies << '\n';
+    std::cout << "переміщень: " << ActorList::moves << '\n';
     return 0;
 }

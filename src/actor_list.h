@@ -11,6 +11,8 @@ public:
     ~ActorList(); // звільняє власний блок
     ActorList(const ActorList& other); // глибока копія
     ActorList& operator=(const ActorList& rhs); // copy-and-swap
+    ActorList(ActorList&& other) noexcept; // забирає блок у джерела
+    ActorList& operator=(ActorList&& rhs) noexcept; // теж забирає блок
 
     void add(const std::string& name);          // додає актора
     std::string& at(std::size_t i);             // доступ з перевіркою межі
@@ -18,6 +20,9 @@ public:
     std::size_t size() const { return size_; }
 
     friend void swap(ActorList& a, ActorList& b) noexcept;
+
+    inline static int copies = 0; // лічильник копіювань
+    inline static int moves = 0;  // лічильник переміщень
 
 private:
     std::string* items_ = nullptr; // власний блок пам'яті
