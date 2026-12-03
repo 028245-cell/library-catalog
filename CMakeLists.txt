@@ -48,3 +48,9 @@ add_test(NAME actor_test COMMAND actor_test)
 add_executable(lab05 src/money.cpp src/lab05_main.cpp)
 target_sources(lab05 PRIVATE src/library.cpp)
 target_link_libraries(lab05 PRIVATE film_lib)
+
+# ЛР5: тести операторів
+add_executable(operators_test tests/test_operators.cpp src/money.cpp)
+target_include_directories(operators_test SYSTEM PRIVATE third_party)
+target_link_libraries(operators_test PRIVATE film_lib)
+add_test(NAME operators_test COMMAND operators_test)
