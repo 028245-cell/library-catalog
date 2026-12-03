@@ -10,6 +10,20 @@ public:
     int cents() const { return static_cast<int>(cents_ % 100); }
     long long total() const { return cents_; }
 
+    // Складені присвоєння - члени: змінюють лівий операнд, уся логіка тут.
+    Money& operator+=(const Money& other) { cents_ += other.cents_; return *this; }
+    Money& operator-=(const Money& other) { cents_ -= other.cents_; return *this; }
+    Money& operator*=(int k) { cents_ *= k; return *this; }
+
+    // Унарний мінус - член: один операнд, і це завжди Money.
+    Money operator-() const { Money r = *this; r.cents_ = -r.cents_; return r; }
+
 private:
     long long cents_ = 0;
 };
+
+// Бінарні оператори - вільні функції: копія, складене присвоєння, повернення.
+inline Money operator+(Money left, const Money& right) { left += right; return left; }
+inline Money operator-(Money left, const Money& right) { left -= right; return left; }
+inline Money operator*(Money left, int k) { left *= k; return left; }
+inline Money operator*(int k, Money right) { right *= k; return right; }
