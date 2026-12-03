@@ -1,0 +1,15 @@
+=================================================================
+==751==ERROR: AddressSanitizer: heap-use-after-free on address 0x7029eb5e0040 at pc 0x6477f9a89ed7 bp 0x7ffcca183050 sp 0x7ffcca183040
+READ of size 8 at 0x7029eb5e0040 thread T0
+    #0 0x6477f9a89ed6 in ActorList::~ActorList() /home/maksym/library-catalog/src/actor_list.cpp:38
+    #1 0x6477f9a869fd in main /home/maksym/library-catalog/src/actors_demo.cpp:14
+    #2 0x7359ec22a600  (/usr/lib/x86_64-linux-gnu/libc.so.6+0x2a600) (BuildId: 9851d79b1f32e900a27f8d0a68e29d750303f0c6)
+    #3 0x7359ec22a717 in __libc_start_main (/usr/lib/x86_64-linux-gnu/libc.so.6+0x2a717) (BuildId: 9851d79b1f32e900a27f8d0a68e29d750303f0c6)
+    #4 0x6477f9a86504 in _start (/home/maksym/library-catalog/build-asan/actors_demo+0xe504) (BuildId: 901f814b422dbe03435aa18a7eb4c990cfada383)
+
+0x7029eb5e0040 is located 0 bytes inside of 136-byte region [0x7029eb5e0040,0x7029eb5e00c8)
+freed by thread T0 here:
+    #0 0x7359ed32da0f in operator delete[](void*, unsigned long) ../../../../src/libsanitizer/asan/asan_new_delete.cpp:194
+    #1 0x6477f9a8a0e6 in ActorList::~ActorList() /home/maksym/library-catalog/src/actor_list.cpp:38
+    #2 0x6477f9a869ce in main /home/maksym/library-catalog/src/actors_demo.cpp:12
+    #3 0x7359ec22a600  (/usr/lib/x86_64-linux-gnu/libc.so.6+0x2a600) (BuildId: 9851d79b1f32e900a27f8d0a68e29d750303f0c6)

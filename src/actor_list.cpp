@@ -33,3 +33,7 @@ const std::string& ActorList::at(std::size_t i) const {
     }
     return items_[i];
 }
+
+ActorList::~ActorList() {
+    delete[] items_;
+}
