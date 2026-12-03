@@ -1,0 +1,17 @@
+ctor Статичний live=1
+--- початок main ---
+ctor Автоматичний live=2
+ctor Вкладений live=3
+dtor Вкладений live=2
+ctor Улюблений live=3
+ctor Забутий live=4
+new: Забутий
+ctor Керований live=5
+ctor У векторі live=6
+--- кінець main ---
+dtor У векторі live=5
+dtor Керований live=4
+dtor Забутий live=3
+dtor Автоматичний live=2
+dtor Улюблений live=1
+dtor Статичний live=0

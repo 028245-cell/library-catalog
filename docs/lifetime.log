@@ -1,0 +1,28 @@
+ctor Статичний live=1
+--- початок main ---
+ctor Автоматичний live=2
+ctor Вкладений live=3
+dtor Вкладений live=2
+ctor Улюблений live=3
+ctor Забутий live=4
+new: Забутий
+ctor Керований live=5
+ctor У векторі live=6
+--- кінець main ---
+dtor У векторі live=5
+dtor Керований live=4
+dtor Автоматичний live=3
+dtor Улюблений live=2
+dtor Статичний live=1
+
+=================================================================
+==1279==ERROR: LeakSanitizer: detected memory leaks
+
+Direct leak of 80 byte(s) in 1 object(s) allocated from:
+    #0 0x756bad92c73f in operator new(unsigned long) ../../../../src/libsanitizer/asan/asan_new_delete.cpp:109
+    #1 0x6396750ef037 in main /home/maksym/library-catalog/src/lifetime_demo.cpp:24
+    #2 0x756bac82a600  (/usr/lib/x86_64-linux-gnu/libc.so.6+0x2a600) (BuildId: 9851d79b1f32e900a27f8d0a68e29d750303f0c6)
+    #3 0x756bac82a717 in __libc_start_main (/usr/lib/x86_64-linux-gnu/libc.so.6+0x2a717) (BuildId: 9851d79b1f32e900a27f8d0a68e29d750303f0c6)
+    #4 0x6396750ee784 in _start (/home/maksym/library-catalog/build-asan/lifetime_demo+0x25784) (BuildId: ee3ee829339d83bae285d9b8f1f0eeab46905ab3)
+
+SUMMARY: AddressSanitizer: 80 byte(s) leaked in 1 allocation(s).

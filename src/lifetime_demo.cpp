@@ -21,7 +21,7 @@ int main() {
     }
     favourite();
     favourite(); // другий виклик: об'єкт уже є, нового ctor немає
-    Film* leaked = new Film{"Забутий", "", 2022, 100};
+    auto leaked = std::make_unique<Film>("Забутий", "", 2022, 100);
     std::clog << "new: " << leaked->title() << '\n';
     auto owned = std::make_unique<Film>("Керований", "", 2023, 100);
     std::vector<Film> shelf;
