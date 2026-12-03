@@ -45,3 +45,15 @@ ActorList::ActorList(const ActorList& other)
         items_[i] = other.items_[i]; // поелементна копія
     }
 }
+
+void swap(ActorList& a, ActorList& b) noexcept {
+    std::swap(a.items_, b.items_);
+    std::swap(a.size_, b.size_);
+    std::swap(a.capacity_, b.capacity_);
+}
+
+ActorList& ActorList::operator=(const ActorList& rhs) {
+    ActorList copy(rhs); // якщо new кине виняток, *this не зміниться
+    swap(*this, copy);
+    return *this;        // старий блок звільнить деструктор copy
+}

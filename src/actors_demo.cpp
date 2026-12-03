@@ -2,18 +2,22 @@
 
 #include <iostream>
 
-void printActors(ActorList copy) { // навмисно за значенням
-    std::cout << copy.size() << '\n';
-}
-
 int main() {
-    ActorList actors(4);
-    actors.add("Іван Миколайчук");
-    printActors(actors); // тепер глибока копія
+    ActorList a(4);
+    a.add("Іван Миколайчук");
+    a.add("Лариса Кадочникова");
 
-    ActorList copy = actors;
-    actors.at(0) = "Інший актор"; // змінюємо лише оригінал
-    std::cout << "оригінал: " << actors.at(0) << '\n';
-    std::cout << "копія: " << copy.at(0) << '\n';
+    ActorList b(4);
+    b.add("Тетяна Бестаєва");
+    b = a; // присвоєння звичайному об'єкту
+    std::cout << "b: " << b.size() << '\n';
+
+    ActorList empty;
+    empty = a; // присвоєння порожньому об'єкту
+    std::cout << "empty: " << empty.size() << '\n';
+
+    std::cout << "до a = a: " << a.size() << '\n';
+    a = a; // самоприсвоєння
+    std::cout << "після a = a: " << a.size() << '\n';
     return 0;
 }
