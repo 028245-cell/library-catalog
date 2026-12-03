@@ -37,3 +37,9 @@ add_test(NAME film_test COMMAND film_test)
 # ЛР4: демонстрація класу-власника ActorList
 add_executable(actors_demo src/actors_demo.cpp)
 target_link_libraries(actors_demo PRIVATE film_lib)
+
+# ЛР4: тести обох версій ActorList
+add_executable(actor_test tests/actor_list_test.cpp)
+target_include_directories(actor_test SYSTEM PRIVATE third_party)
+target_link_libraries(actor_test PRIVATE film_lib)
+add_test(NAME actor_test COMMAND actor_test)
