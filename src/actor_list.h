@@ -9,6 +9,7 @@ public:
     ActorList() = default;
     explicit ActorList(std::size_t capacity);
     ~ActorList(); // звільняє власний блок
+    ActorList(const ActorList& other); // глибока копія
 
     void add(const std::string& name);          // додає актора
     std::string& at(std::size_t i);             // доступ з перевіркою межі

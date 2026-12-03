@@ -37,3 +37,11 @@ const std::string& ActorList::at(std::size_t i) const {
 ActorList::~ActorList() {
     delete[] items_;
 }
+
+ActorList::ActorList(const ActorList& other)
+    : items_(new std::string[other.capacity_]),
+      size_(other.size_), capacity_(other.capacity_) {
+    for (std::size_t i = 0; i < size_; ++i) {
+        items_[i] = other.items_[i]; // поелементна копія
+    }
+}

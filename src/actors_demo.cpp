@@ -9,6 +9,11 @@ void printActors(ActorList copy) { // навмисно за значенням
 int main() {
     ActorList actors(4);
     actors.add("Іван Миколайчук");
-    printActors(actors); // тут спрацює згенерована копія
+    printActors(actors); // тепер глибока копія
+
+    ActorList copy = actors;
+    actors.at(0) = "Інший актор"; // змінюємо лише оригінал
+    std::cout << "оригінал: " << actors.at(0) << '\n';
+    std::cout << "копія: " << copy.at(0) << '\n';
     return 0;
 }
