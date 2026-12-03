@@ -46,3 +46,5 @@ add_test(NAME actor_test COMMAND actor_test)
 
 # ЛР5: перевантаження операторів
 add_executable(lab05 src/money.cpp src/lab05_main.cpp)
+target_sources(lab05 PRIVATE src/library.cpp)
+target_link_libraries(lab05 PRIVATE film_lib)
