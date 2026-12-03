@@ -146,7 +146,8 @@ Film::Film(const Film& other)
       year_(other.year_),
       durationMin_(other.durationMin_),
       totalLicenses_(other.totalLicenses_),
-      availableLicenses_(other.availableLicenses_) {
+      availableLicenses_(other.availableLicenses_),
+      actors_(other.actors_) {
     ++gLive;
     std::clog << "copy " << title_ << " live=" << gLive << '\n';
 }

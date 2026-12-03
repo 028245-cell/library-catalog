@@ -2,6 +2,8 @@
 
 #include <string>
 
+#include "actor_list.h"
+
 // Фільм у каталозі фільмотеки з ліцензіями на перегляд.
 //
 // Інваріант Film:
@@ -53,6 +55,10 @@ public:
     bool issueLicense();     // видати одну ліцензію на перегляд
     bool returnLicense();    // повернути одну видану ліцензію
 
+    // ЛР4: актори фільму
+    void addActor(const std::string& name) { actors_.add(name); }
+    const ActorList& actors() const { return actors_; }
+
     // Перевірка формату назви чи імені; об'єкт не потрібен.
     static bool isValidName(const std::string& name);
 
@@ -69,4 +75,5 @@ private:
     int durationMin_ = 1;
     int totalLicenses_ = 0;
     int availableLicenses_ = 0;
+    ActorList actors_; // ЛР4: власник масиву імен акторів
 };
