@@ -5,17 +5,27 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-# Попередження й санітайзери для всіх цілей проєкту
-add_compile_options(-Wall -Wextra -fsanitize=address,undefined
-                    -fno-omit-frame-pointer)
-add_link_options(-fsanitize=address,undefined)
+# Попередження для всіх цілей проєкту
+add_compile_options(-Wall -Wextra -Wpedantic)
 
-# Клас Film окремою бібліотекою: її використовують і програма, і тести
+# Санітайзери - окремою конфігурацією: -DENABLE_SANITIZERS=ON
+option(ENABLE_SANITIZERS "Build with ASan and UBSan" OFF)
+if(ENABLE_SANITIZERS)
+    add_compile_options(-fsanitize=address,undefined
+                        -fno-omit-frame-pointer -g)
+    add_link_options(-fsanitize=address,undefined)
+endif()
+
+# Клас Film окремою бібліотекою: її використовують усі програми
 add_library(film_lib src/film.cpp)
 target_include_directories(film_lib PUBLIC src)
 
 add_executable(catalog src/main.cpp src/Book.cpp)
 target_link_libraries(catalog PRIVATE film_lib)
+
+# ЛР3: демонстрація часу життя об'єктів
+add_executable(lifetime_demo src/lifetime_demo.cpp)
+target_link_libraries(lifetime_demo PRIVATE film_lib)
 
 # Тести (doctest)
 enable_testing()
