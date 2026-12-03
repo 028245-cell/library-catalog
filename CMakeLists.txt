@@ -43,3 +43,6 @@ add_executable(actor_test tests/actor_list_test.cpp)
 target_include_directories(actor_test SYSTEM PRIVATE third_party)
 target_link_libraries(actor_test PRIVATE film_lib)
 add_test(NAME actor_test COMMAND actor_test)
+
+# ЛР5: перевантаження операторів
+add_executable(lab05 src/money.cpp src/lab05_main.cpp)
