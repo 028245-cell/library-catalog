@@ -27,3 +27,11 @@ inline Money operator+(Money left, const Money& right) { left += right; return l
 inline Money operator-(Money left, const Money& right) { left -= right; return left; }
 inline Money operator*(Money left, int k) { left *= k; return left; }
 inline Money operator*(int k, Money right) { right *= k; return right; }
+
+// Порівняння - вільні функції; решта чотири виражені через == і <.
+inline bool operator==(const Money& a, const Money& b) { return a.total() == b.total(); }
+inline bool operator<(const Money& a, const Money& b) { return a.total() < b.total(); }
+inline bool operator!=(const Money& a, const Money& b) { return !(a == b); }
+inline bool operator>(const Money& a, const Money& b) { return b < a; }
+inline bool operator<=(const Money& a, const Money& b) { return !(b < a); }
+inline bool operator>=(const Money& a, const Money& b) { return !(a < b); }

@@ -28,6 +28,7 @@ public:
     explicit Film(std::string title);
     Film(std::string title, std::string director, int year, int durationMin);
     Film(const Film& other);
+    Film& operator=(const Film&) = default; // ЛР5
     ~Film();
 
     // Скільки об'єктів Film зараз існує (для журналу й тестів).
@@ -71,9 +72,23 @@ private:
 
     std::string title_;
     std::string director_;
-    const int year_; // рік випуску не змінюється: лише список ініціалізації
+    int year_; // ЛР5: без const, бо sort і >> потребують присвоєння
     int durationMin_ = 1;
     int totalLicenses_ = 0;
     int availableLicenses_ = 0;
     ActorList actors_; // ЛР4: власник масиву імен акторів
 };
+
+// ===== ЛР5: порівняння фільмів =====
+#include <tuple>
+
+// == і < порівнюють той самий набір полів: режисер, назва, рік.
+inline bool operator<(const Film& a, const Film& b) {
+    const int ya = a.year(), yb = b.year(); // std::tie потребує змінних
+    return std::tie(a.director(), a.title(), ya) < std::tie(b.director(), b.title(), yb);
+}
+inline bool operator==(const Film& a, const Film& b) {
+    const int ya = a.year(), yb = b.year();
+    return std::tie(a.director(), a.title(), ya) == std::tie(b.director(), b.title(), yb);
+}
+inline bool operator!=(const Film& a, const Film& b) { return !(a == b); }
