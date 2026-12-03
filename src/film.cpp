@@ -1,4 +1,7 @@
 #include "film.h"
+#include <iostream>
+#include <stdexcept>
+#include <utility>
 
 namespace {
 // Межі, що використовуються в інваріанті та в перевірках.
@@ -62,13 +65,6 @@ bool Film::setDirector(const std::string& director) {
     return true;
 }
 
-bool Film::setYear(int year) {
-    if (year < kMinYear || year > kMaxYear) {
-        return false;
-    }
-    year_ = year;
-    return true;
-}
 
 bool Film::setDuration(int minutes) {
     if (minutes < kMinDuration || minutes > kMaxDuration) {
@@ -101,4 +97,61 @@ bool Film::returnLicense() {
     }
     ++availableLicenses_;
     return true;
+}
+
+// ===== ЛР3: конструктори, деструктор, журнал часу життя =====
+
+namespace {
+// Лічильник живих об'єктів Film для журналу часу життя.
+int gLive = 0;
+} // namespace
+
+// Делегувальний: порожній, але коректний фільм.
+Film::Film() : Film("Без назви", "", kMinYear, kMinDuration) {}
+
+// Делегувальний: відома лише назва.
+Film::Film(std::string title)
+    : Film(std::move(title), "", kMinYear, kMinDuration) {}
+
+int Film::liveCount() {
+    return gLive;
+}
+
+// Головний конструктор: тут усі перевірки інваріанта.
+Film::Film(std::string title, std::string director, int year, int durationMin)
+    : title_(std::move(title)),
+      director_(std::move(director)),
+      year_(year),
+      durationMin_(durationMin) {
+    if (!isValidName(title_)) {
+        throw std::invalid_argument("Film: invalid title");
+    }
+    if (!director_.empty() && !isValidName(director_)) {
+        throw std::invalid_argument("Film: invalid director");
+    }
+    if (year_ < kMinYear || year_ > kMaxYear) {
+        throw std::out_of_range("Film: year out of range");
+    }
+    if (durationMin_ < kMinDuration || durationMin_ > kMaxDuration) {
+        throw std::out_of_range("Film: duration out of range");
+    }
+    ++gLive;
+    std::clog << "ctor " << title_ << " live=" << gLive << '\n';
+}
+
+// Копіювальний: копіює всі поля й теж пише в журнал.
+Film::Film(const Film& other)
+    : title_(other.title_),
+      director_(other.director_),
+      year_(other.year_),
+      durationMin_(other.durationMin_),
+      totalLicenses_(other.totalLicenses_),
+      availableLicenses_(other.availableLicenses_) {
+    ++gLive;
+    std::clog << "copy " << title_ << " live=" << gLive << '\n';
+}
+
+Film::~Film() {
+    --gLive;
+    std::clog << "dtor " << title_ << " live=" << gLive << '\n';
 }
