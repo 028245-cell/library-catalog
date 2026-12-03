@@ -92,3 +92,8 @@ inline bool operator==(const Film& a, const Film& b) {
     return std::tie(a.director(), a.title(), ya) == std::tie(b.director(), b.title(), yb);
 }
 inline bool operator!=(const Film& a, const Film& b) { return !(a == b); }
+
+// ===== ЛР5: потокові оператори фільму =====
+#include <iosfwd>
+std::ostream& operator<<(std::ostream& os, const Film& f);
+std::istream& operator>>(std::istream& is, Film& f);

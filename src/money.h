@@ -35,3 +35,8 @@ inline bool operator!=(const Money& a, const Money& b) { return !(a == b); }
 inline bool operator>(const Money& a, const Money& b) { return b < a; }
 inline bool operator<=(const Money& a, const Money& b) { return !(b < a); }
 inline bool operator>=(const Money& a, const Money& b) { return !(a < b); }
+
+// Потокові оператори - вільні функції: лівий операнд є потоком.
+#include <iosfwd>
+std::ostream& operator<<(std::ostream& os, const Money& m);
+std::istream& operator>>(std::istream& is, Money& m);

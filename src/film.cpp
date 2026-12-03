@@ -156,3 +156,12 @@ Film::~Film() {
     --gLive;
     std::clog << "dtor " << title_ << " live=" << gLive << '\n';
 }
+
+// ===== ЛР5: виведення фільму =====
+#include <iomanip>
+
+// Поля через пробіл, назва й режисер у лапках через std::quoted.
+std::ostream& operator<<(std::ostream& os, const Film& f) {
+    return os << std::quoted(f.title()) << ' ' << std::quoted(f.director()) << ' '
+              << f.year() << ' ' << f.durationMin();
+}
