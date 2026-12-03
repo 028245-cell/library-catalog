@@ -1,0 +1,35 @@
+#include "actor_list.h"
+
+#include <stdexcept>
+#include <utility>
+
+ActorList::ActorList(std::size_t capacity)
+    : items_(new std::string[capacity]), capacity_(capacity) {}
+
+void ActorList::add(const std::string& name) {
+    if (size_ == capacity_) { // місця немає: блок удвічі більший
+        const std::size_t newCap = capacity_ == 0 ? 2 : capacity_ * 2;
+        std::string* bigger = new std::string[newCap];
+        for (std::size_t i = 0; i < size_; ++i) {
+            bigger[i] = std::move(items_[i]);
+        }
+        delete[] items_;
+        items_ = bigger;
+        capacity_ = newCap;
+    }
+    items_[size_++] = name;
+}
+
+std::string& ActorList::at(std::size_t i) {
+    if (i >= size_) {
+        throw std::out_of_range("ActorList: index out of range");
+    }
+    return items_[i];
+}
+
+const std::string& ActorList::at(std::size_t i) const {
+    if (i >= size_) {
+        throw std::out_of_range("ActorList: index out of range");
+    }
+    return items_[i];
+}

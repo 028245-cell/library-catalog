@@ -17,7 +17,7 @@ if(ENABLE_SANITIZERS)
 endif()
 
 # Клас Film окремою бібліотекою: її використовують усі програми
-add_library(film_lib src/film.cpp)
+add_library(film_lib src/film.cpp src/actor_list.cpp)
 target_include_directories(film_lib PUBLIC src)
 
 add_executable(catalog src/main.cpp src/Book.cpp)
@@ -33,3 +33,7 @@ add_executable(film_test tests/film_test.cpp)
 target_include_directories(film_test SYSTEM PRIVATE third_party)
 target_link_libraries(film_test PRIVATE film_lib)
 add_test(NAME film_test COMMAND film_test)
+
+# ЛР4: демонстрація класу-власника ActorList
+add_executable(actors_demo src/actors_demo.cpp)
+target_link_libraries(actors_demo PRIVATE film_lib)
