@@ -39,4 +39,12 @@ int main() {
     } catch (const std::out_of_range& e) {
         std::cout << "out_of_range: " << e.what() << '\n';
     }
+
+    // Крок 3: місткість під час додавання дев'яти елементів
+    Catalog<int> numbers;
+    for (int i = 1; i <= 9; ++i) {
+        numbers.add(i);
+        std::cout << numbers.capacity() << ' ';
+    }
+    std::cout << '\n';
 }
