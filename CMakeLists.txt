@@ -76,3 +76,7 @@ add_executable(polymorphism_test tests/test_polymorphism.cpp src/library.cpp)
 target_include_directories(polymorphism_test SYSTEM PRIVATE third_party)
 target_link_libraries(polymorphism_test PRIVATE film_lib)
 add_test(NAME polymorphism_test COMMAND polymorphism_test)
+
+# ЛР8: шаблони
+add_executable(lab08 src/lab08_main.cpp)
+target_link_libraries(lab08 PRIVATE film_lib)
