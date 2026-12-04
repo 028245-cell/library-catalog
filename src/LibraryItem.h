@@ -21,6 +21,10 @@ public:
     // Перевірка формату назви чи імені; об'єкт не потрібен.
     static bool isValidName(const std::string& name);
 
+    // ЛР6 крок 5: два перевантаження describe
+    std::string describe() const;          // назва й рік
+    std::string describe(int width) const; // те саме з лінією ширини width
+
 protected:
     // Захищений конструктор: створюють лише похідні класи.
     LibraryItem(std::string id, std::string title, int year);

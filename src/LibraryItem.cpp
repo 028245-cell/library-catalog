@@ -43,3 +43,16 @@ bool LibraryItem::isValidName(const std::string& name) {
 void printCard(const LibraryItem& item) {
     std::cout << "[" << item.id() << "] " << item.title() << ", " << item.year() << '\n';
 }
+
+// ===== ЛР6 крок 5: два перевантаження describe =====
+#include <string>
+
+// Назва й рік.
+std::string LibraryItem::describe() const {
+    return title_ + " (" + std::to_string(year_) + ")";
+}
+
+// Те саме, але з лінією заданої ширини зверху.
+std::string LibraryItem::describe(int width) const {
+    return std::string(width > 0 ? width : 0, '-') + '\n' + describe();
+}

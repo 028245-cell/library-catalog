@@ -45,6 +45,8 @@ public:
     int licensesInUse() const;        // скільки ліцензій зараз видано
     bool isAvailable() const;         // чи є хоч одна вільна ліцензія
     std::string durationText() const; // тривалість у вигляді "1:58"
+    using LibraryItem::describe;      // повертає describe(int) з бази
+    std::string describe() const;     // ЛР6: власний describe фільму
 
     // --- Зміна стану (setTitle() успадковано від LibraryItem): повертають
     //     false і нічого не змінюють, якщо аргумент некоректний ---

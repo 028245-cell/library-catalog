@@ -19,4 +19,8 @@ int main() {
     lib.add(std::make_unique<DocSeries>("D-002", "Земля козаків", 2019, 4));
     std::cout << "У каталозі " << lib.size() << ", за 2019 рік: " << lib.byYear(2019).size()
               << '\n';
+
+    // Крок 5: приховування імен
+    std::cout << film.describe() << '\n';
+    std::cout << film.describe(40) << '\n';
 }

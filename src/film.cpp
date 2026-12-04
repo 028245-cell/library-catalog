@@ -160,3 +160,9 @@ std::istream& operator>>(std::istream& is, Film& f) {
     }
     return is;
 }
+
+// ===== ЛР6 крок 5: власний describe фільму =====
+// Ховає обидві версії describe з бази, поки немає using.
+std::string Film::describe() const {
+    return title() + " (" + std::to_string(year()) + "), реж. " + director_;
+}
