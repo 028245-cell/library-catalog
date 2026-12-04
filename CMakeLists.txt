@@ -59,3 +59,9 @@ add_test(NAME operators_test COMMAND operators_test)
 add_executable(lab06 src/lab06_main.cpp)
 target_link_libraries(lab06 PRIVATE film_lib)
 target_sources(lab06 PRIVATE src/library.cpp)
+
+# ЛР6: тести ієрархії
+add_executable(hierarchy_test tests/test_hierarchy.cpp src/library.cpp)
+target_include_directories(hierarchy_test SYSTEM PRIVATE third_party)
+target_link_libraries(hierarchy_test PRIVATE film_lib)
+add_test(NAME hierarchy_test COMMAND hierarchy_test)
