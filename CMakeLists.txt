@@ -54,3 +54,7 @@ add_executable(operators_test tests/test_operators.cpp src/money.cpp)
 target_include_directories(operators_test SYSTEM PRIVATE third_party)
 target_link_libraries(operators_test PRIVATE film_lib)
 add_test(NAME operators_test COMMAND operators_test)
+
+# ЛР6: ієрархія успадкування
+add_executable(lab06 src/lab06_main.cpp)
+target_link_libraries(lab06 PRIVATE film_lib)

@@ -9,7 +9,6 @@ constexpr int kMinYear = 1888;
 constexpr int kMaxYear = 2026;
 constexpr int kMinDuration = 1;
 constexpr int kMaxDuration = 600;
-constexpr std::size_t kMaxNameLength = 100;
 } // namespace
 
 int Film::licensesInUse() const {
@@ -30,31 +29,17 @@ std::string Film::durationText() const {
     return text + std::to_string(minutes);
 }
 
-bool Film::isValidName(const std::string& name) {
-    if (name.empty() || name.size() > kMaxNameLength) {
-        return false;
-    }
-    // Назва не може складатися лише з пробілів.
-    return name.find_first_not_of(' ') != std::string::npos;
-}
+// ЛР6: isValidName() і setTitle() перенесено в LibraryItem.
 
 bool Film::checkInvariant() const {
-    return isValidName(title_) &&                          // пункт 1
+    return isValidName(title()) &&                         // пункт 1
            (director_.empty() || isValidName(director_)) && // пункт 2
-           year_ >= kMinYear && year_ <= kMaxYear &&        // пункт 3
+           year() >= kMinYear && year() <= kMaxYear &&      // пункт 3
            durationMin_ >= kMinDuration &&                  // пункт 4
            durationMin_ <= kMaxDuration &&
            totalLicenses_ >= 0 &&                           // пункт 5
            availableLicenses_ >= 0 &&                       // пункт 6
            availableLicenses_ <= totalLicenses_;
-}
-
-bool Film::setTitle(const std::string& title) {
-    if (!isValidName(title)) {
-        return false;
-    }
-    title_ = title;
-    return true;
 }
 
 bool Film::setDirector(const std::string& director) {
@@ -64,7 +49,6 @@ bool Film::setDirector(const std::string& director) {
     director_ = director;
     return true;
 }
-
 
 bool Film::setDuration(int minutes) {
     if (minutes < kMinDuration || minutes > kMaxDuration) {
@@ -117,44 +101,39 @@ int Film::liveCount() {
     return gLive;
 }
 
-// Головний конструктор: тут усі перевірки інваріанта.
-Film::Film(std::string title, std::string director, int year, int durationMin)
-    : title_(std::move(title)),
+// Головний конструктор: першою в списку ініціалізації створюється база
+// LibraryItem (вона перевіряє назву й рік), далі власні поля Film.
+Film::Film(std::string title, std::string director, int year, int durationMin,
+           std::string id)
+    : LibraryItem{std::move(id), std::move(title), year},
       director_(std::move(director)),
-      year_(year),
       durationMin_(durationMin) {
-    if (!isValidName(title_)) {
-        throw std::invalid_argument("Film: invalid title");
-    }
     if (!director_.empty() && !isValidName(director_)) {
         throw std::invalid_argument("Film: invalid director");
-    }
-    if (year_ < kMinYear || year_ > kMaxYear) {
-        throw std::out_of_range("Film: year out of range");
     }
     if (durationMin_ < kMinDuration || durationMin_ > kMaxDuration) {
         throw std::out_of_range("Film: duration out of range");
     }
     ++gLive;
-    std::clog << "ctor " << title_ << " live=" << gLive << '\n';
+    // this->title(): параметр title ховає метод бази
+    std::clog << "ctor " << this->title() << " live=" << gLive << '\n';
 }
 
-// Копіювальний: копіює всі поля й теж пише в журнал.
+// Копіювальний: копіює базу й усі поля, теж пише в журнал.
 Film::Film(const Film& other)
-    : title_(other.title_),
+    : LibraryItem(other),
       director_(other.director_),
-      year_(other.year_),
       durationMin_(other.durationMin_),
       totalLicenses_(other.totalLicenses_),
       availableLicenses_(other.availableLicenses_),
       actors_(other.actors_) {
     ++gLive;
-    std::clog << "copy " << title_ << " live=" << gLive << '\n';
+    std::clog << "copy " << title() << " live=" << gLive << '\n';
 }
 
 Film::~Film() {
     --gLive;
-    std::clog << "dtor " << title_ << " live=" << gLive << '\n';
+    std::clog << "dtor " << title() << " live=" << gLive << '\n';
 }
 
 // ===== ЛР5: виведення фільму =====

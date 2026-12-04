@@ -2,31 +2,32 @@
 
 #include <string>
 
+#include "LibraryItem.h"
 #include "actor_list.h"
 
-// Фільм у каталозі фільмотеки з ліцензіями на перегляд.
+// Художній фільм - різновид одиниці медіатеки (ЛР6: похідний від LibraryItem).
 //
 // Інваріант Film:
-// 1. title_ - коректна назва: не порожня, не з одних пробілів,
-//    не довша за 100 символів;
+// 1. title() - коректна назва (тримає база LibraryItem);
 // 2. director_ порожній або є коректним ім'ям за тим самим правилом;
-// 3. year_ лежить у діапазоні [1888, 2026] і після створення не змінюється;
+// 3. year() лежить у діапазоні [1888, 2026] (тримає база LibraryItem);
 // 4. durationMin_ лежить у діапазоні [1, 600];
 // 5. totalLicenses_ >= 0;
 // 6. 0 <= availableLicenses_ <= totalLicenses_ (зв'язок між полями).
 //
-// Конструктори (ЛР3):
+// Конструктори (ЛР3, у ЛР6 додано id з типовим значенням):
 // - Film()                - "порожній", але коректний фільм "Без назви";
 // - explicit Film(title)  - відома лише назва, решта за замовчуванням;
-// - Film(title, director, year, durationMin) - повний, усі перевірки тут;
+// - Film(title, director, year, durationMin, id) - повний, база - у списку ініціалізації;
 // - Film(const Film&)     - копія, теж пише рядок у журнал.
 // Некоректні аргументи - виняток, об'єкт не створюється.
-class Film {
+class Film final : public LibraryItem {
 public:
     // --- Конструктори й деструктор (ЛР3) ---
     Film();
     explicit Film(std::string title);
-    Film(std::string title, std::string director, int year, int durationMin);
+    Film(std::string title, std::string director, int year, int durationMin,
+         std::string id = "F-000");
     Film(const Film& other);
     Film& operator=(const Film&) = default; // ЛР5
     ~Film();
@@ -34,10 +35,8 @@ public:
     // Скільки об'єктів Film зараз існує (для журналу й тестів).
     static int liveCount();
 
-    // --- Читання стану (рядки - за const-посиланням, числа - за значенням)
-    const std::string& title() const { return title_; }
+    // --- Читання стану (id(), title(), year() успадковано від LibraryItem)
     const std::string& director() const { return director_; }
-    int year() const { return year_; }
     int durationMin() const { return durationMin_; }
     int totalLicenses() const { return totalLicenses_; }
     int availableLicenses() const { return availableLicenses_; }
@@ -47,9 +46,8 @@ public:
     bool isAvailable() const;         // чи є хоч одна вільна ліцензія
     std::string durationText() const; // тривалість у вигляді "1:58"
 
-    // --- Зміна стану: повертають false і нічого не змінюють,
-    //     якщо аргумент некоректний або операція неможлива ---
-    bool setTitle(const std::string& title);
+    // --- Зміна стану (setTitle() успадковано від LibraryItem): повертають
+    //     false і нічого не змінюють, якщо аргумент некоректний ---
     bool setDirector(const std::string& director);
     bool setDuration(int minutes);
     bool addLicenses(int n); // докупити n > 0 ліцензій
@@ -60,9 +58,6 @@ public:
     void addActor(const std::string& name) { actors_.add(name); }
     const ActorList& actors() const { return actors_; }
 
-    // Перевірка формату назви чи імені; об'єкт не потрібен.
-    static bool isValidName(const std::string& name);
-
 private:
     // Перевіряє всі пункти інваріанта в тому самому порядку.
     bool checkInvariant() const;
@@ -70,9 +65,8 @@ private:
     // Доступ до checkInvariant() лише для тестів.
     friend class FilmInspector;
 
-    std::string title_;
+    // title_ і year_ перенесено в LibraryItem
     std::string director_;
-    int year_; // ЛР5: без const, бо sort і >> потребують присвоєння
     int durationMin_ = 1;
     int totalLicenses_ = 0;
     int availableLicenses_ = 0;
