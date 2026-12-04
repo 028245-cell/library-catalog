@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <stdexcept>
+#include <type_traits>
 #include <utility>
 
 // ЛР8: шаблон контейнера каталогу. Про фільми він нічого не знає:
@@ -9,6 +10,12 @@
 // Власне сховище: вказівник, розмір і місткість; правило п'яти.
 template <typename T>
 class Catalog {
+    // Явна вимога до T: один зрозумілий рядок замість довгої помилки.
+    static_assert(std::is_copy_constructible_v<T> ||
+                      std::is_move_constructible_v<T>,
+                  "Catalog<T>: T має бути копійовним "
+                  "або переміщуваним");
+
 public:
     Catalog() = default;
 

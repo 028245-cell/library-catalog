@@ -34,8 +34,18 @@ template <typename Container>
 void printAll(const Container& c, std::ostream& os = std::cout) {
     // typename обов'язкове: ім'я залежить від параметра шаблону
     using Iter = typename Container::const_iterator;
-    for (Iter it = c.begin(); it != c.end(); ++it) {
-        os << *it << '\n';
+    if constexpr (std::is_arithmetic_v<typename Container::value_type>) {
+        // числа - в один рядок через кому
+        for (Iter it = c.begin(); it != c.end(); ++it) {
+            if (it != c.begin()) os << ", ";
+            os << *it;
+        }
+        os << '\n';
+    } else {
+        // решта - по одному на рядок
+        for (Iter it = c.begin(); it != c.end(); ++it) {
+            os << *it << '\n';
+        }
     }
 }
 
