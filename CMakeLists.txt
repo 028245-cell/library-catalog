@@ -17,7 +17,7 @@ if(ENABLE_SANITIZERS)
 endif()
 
 # Клас Film окремою бібліотекою: її використовують усі програми
-add_library(film_lib src/film.cpp src/actor_list.cpp src/LibraryItem.cpp src/doc_series.cpp)
+add_library(film_lib src/film.cpp src/actor_list.cpp src/LibraryItem.cpp src/doc_series.cpp src/Catalog.h)
 target_include_directories(film_lib PUBLIC src)
 
 add_executable(catalog src/main.cpp src/Book.cpp)

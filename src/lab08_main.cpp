@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "Algorithms.h"
+#include "Catalog.h"
 #include "film.h"
 
 int main() {
@@ -18,4 +19,24 @@ int main() {
     std::cout << "Перший після 1960: " << (found ? found->title() : "немає") << '\n';
     std::cout << "Довші за 90 хв: "
               << countIf(films, [](const Film& f) { return f.durationMin() > 90; }) << '\n';
+
+    // Крок 2: той самий шаблон Catalog для трьох незв'язаних типів
+    Catalog<int> years;
+    years.add(1930);
+    years.add(1965);
+    Catalog<std::string> genres;
+    genres.add("драма");
+    genres.add("документальний");
+    Catalog<Film> catalogFilms;
+    catalogFilms.add(films[0]);
+    catalogFilms.add(films[1]);
+    std::cout << years.size() << ' ' << genres.size() << ' ' << catalogFilms.size() << '\n';
+
+    // звернення за межі порожнього контейнера
+    Catalog<int> emptyCatalog;
+    try {
+        emptyCatalog.at(5);
+    } catch (const std::out_of_range& e) {
+        std::cout << "out_of_range: " << e.what() << '\n';
+    }
 }
