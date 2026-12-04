@@ -36,3 +36,10 @@ bool LibraryItem::isValidName(const std::string& name) {
     // Назва не може складатися лише з пробілів.
     return name.find_first_not_of(' ') != std::string::npos;
 }
+
+// ===== ЛР6: картка одиниці фонду =====
+#include <iostream>
+
+void printCard(const LibraryItem& item) {
+    std::cout << "[" << item.id() << "] " << item.title() << ", " << item.year() << '\n';
+}
