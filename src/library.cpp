@@ -8,3 +8,14 @@ std::vector<const LibraryItem*> Library::byYear(int year) const {
     }
     return result;
 }
+
+// ===== ЛР7 крок 4: поліморфне виведення каталогу =====
+#include <iostream>
+
+// Кожен елемент сам друкує свій опис - динамічні виклики через вказівник.
+void Library::printCatalog() const {
+    for (const auto& item : items_) {
+        std::cout << item->describe() << " | " << item->viewingMinutes() << " хв | "
+                  << item->dailyRent() << " грн/добу\n";
+    }
+}

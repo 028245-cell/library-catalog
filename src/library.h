@@ -6,7 +6,7 @@
 
 #include "LibraryItem.h"
 
-// Каталог фільмотеки (ЛР6): різнорідні одиниці фонду в одному контейнері.
+// Каталог фільмотеки (ЛР6, ЛР7): різнорідні одиниці фонду в одному контейнері.
 // Каталог володіє елементами через std::unique_ptr на базу.
 class Library {
 public:
@@ -16,6 +16,9 @@ public:
 
     // Вибірка за роком через спільний інтерфейс бази.
     std::vector<const LibraryItem*> byYear(int year) const;
+
+    // ЛР7 крок 4: виведення всього каталогу одним циклом, без if за типом.
+    void printCatalog() const;
 
 private:
     std::vector<std::unique_ptr<LibraryItem>> items_;
