@@ -76,4 +76,11 @@ int main() {
     std::cout << "transformTo:\n";
     printAll(doubled);
     printAll(titles);
+
+    // Крок 7: та сама конструкція printAll(...) - різний вивід
+    Catalog<bool> flags;
+    flags.add(true);
+    flags.add(false);
+    printAll(c);     // загальна версія: 1, 4, 5
+    printAll(flags); // спеціалізація: так, ні
 }

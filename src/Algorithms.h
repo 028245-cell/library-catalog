@@ -64,3 +64,14 @@ T reduce(const Container& c, T init, Op op) {
     for (const auto& item : c) init = op(init, item);
     return init;
 }
+
+// ЛР8 крок 7: повна спеціалізація printAll для Catalog<bool>.
+// Загальна версія надрукувала б 1 і 0, бо bool - арифметичний тип.
+template <>
+inline void printAll<Catalog<bool>>(const Catalog<bool>& c, std::ostream& os) {
+    for (auto it = c.begin(); it != c.end(); ++it) {
+        if (it != c.begin()) os << ", ";
+        os << (*it ? "так" : "ні");
+    }
+    os << '\n';
+}
