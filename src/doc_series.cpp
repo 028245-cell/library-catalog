@@ -10,3 +10,9 @@ DocSeries::DocSeries(std::string id, std::string title, int year, int episodes)
         throw std::out_of_range("DocSeries: episodes must be >= 1");
     }
 }
+
+// ЛР7: опис сезону - назва, рік і кількість епізодів.
+std::string DocSeries::describe() const {
+    return title() + " (" + std::to_string(year()) + "), сезон, " +
+           std::to_string(episodes_) + " еп.";
+}

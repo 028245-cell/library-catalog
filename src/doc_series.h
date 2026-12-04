@@ -4,7 +4,7 @@
 
 #include "LibraryItem.h"
 
-// Документальний серіал - різновид одиниці медіатеки з кількістю епізодів.
+// Документальний серіал (сезон) - різновид носія з кількістю епізодів.
 class DocSeries final : public LibraryItem {
 public:
     // База ініціалізується у списку ініціалізації, далі власне поле.
@@ -12,6 +12,12 @@ public:
 
     int episodes() const { return episodes_; }
     void addEpisode() { ++episodes_; } // вийшов новий епізод
+
+    // ЛР7: реалізація інтерфейсу LibraryItem
+    std::string describe() const override;                             // опис сезону
+    int viewingMinutes() const override { return episodes_ * 45; }     // епізод - 45 хв
+    double dailyRent() const override { return 4.0 * episodes_; }      // 4 грн за епізод
+    DocSeries* clone() const override { return new DocSeries(*this); } // коваріантний тип
 
 private:
     int episodes_; // кількість епізодів, >= 1

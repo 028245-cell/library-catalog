@@ -2,13 +2,20 @@
 
 #include <string>
 
-// Одиниця медіатеки (фільмотеки) - базовий клас ієрархії ЛР6.
-// Тут лише спільні для всіх одиниць фонду поля: id, назва, рік.
-// Інваріант: title_ - коректна назва, year_ у діапазоні [1888, 2026].
+// Носій фільмотеки - абстрактний базовий клас (ЛР7).
+// Спільні поля: id, назва, рік. Інваріант: title_ - коректна назва,
+// year_ у діапазоні [1888, 2026].
+// Об'єкт LibraryItem створити не можна: є чисто віртуальні методи.
 class LibraryItem {
 public:
     // Віртуальний деструктор: елементи видаляються через unique_ptr на базу.
     virtual ~LibraryItem() = default;
+
+    // ЛР7: інтерфейс носія - чисто віртуальні константні методи.
+    virtual std::string describe() const = 0; // текстовий опис
+    virtual int viewingMinutes() const = 0;   // тривалість перегляду, хв
+    virtual double dailyRent() const = 0;     // вартість оренди на добу, грн
+    virtual LibraryItem* clone() const = 0;   // копія того самого типу
 
     // Константні геттери спільних полів.
     const std::string& id() const { return id_; }
@@ -21,9 +28,8 @@ public:
     // Перевірка формату назви чи імені; об'єкт не потрібен.
     static bool isValidName(const std::string& name);
 
-    // ЛР6 крок 5: два перевантаження describe
-    std::string describe() const;          // назва й рік
-    std::string describe(int width) const; // те саме з лінією ширини width
+    // ЛР6: опис з лінією ширини width (викликає віртуальний describe()).
+    std::string describe(int width) const;
 
 protected:
     // Захищений конструктор: створюють лише похідні класи.
@@ -36,5 +42,4 @@ private:
 };
 
 // ЛР6 крок 3: картка одиниці фонду - лише спільні поля бази.
-// Працює для будь-якого похідного класу без приведення типів.
 void printCard(const LibraryItem& item);

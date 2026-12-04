@@ -46,7 +46,11 @@ public:
     bool isAvailable() const;         // чи є хоч одна вільна ліцензія
     std::string durationText() const; // тривалість у вигляді "1:58"
     using LibraryItem::describe;      // повертає describe(int) з бази
-    std::string describe() const;     // ЛР6: власний describe фільму
+    std::string describe() const override; // ЛР7: опис фільму
+    // ЛР7: решта інтерфейсу LibraryItem
+    int viewingMinutes() const override { return durationMin(); } // тривалість фільму
+    double dailyRent() const override { return 25.0; }           // фіксована ціна за добу
+    Film* clone() const override { return new Film(*this); }     // коваріантний тип
 
     // --- Зміна стану (setTitle() успадковано від LibraryItem): повертають
     //     false і нічого не змінюють, якщо аргумент некоректний ---

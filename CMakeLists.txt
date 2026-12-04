@@ -65,3 +65,8 @@ add_executable(hierarchy_test tests/test_hierarchy.cpp src/library.cpp)
 target_include_directories(hierarchy_test SYSTEM PRIVATE third_party)
 target_link_libraries(hierarchy_test PRIVATE film_lib)
 add_test(NAME hierarchy_test COMMAND hierarchy_test)
+
+# ЛР7: поліморфізм і абстрактний інтерфейс
+add_executable(lab07 src/lab07_main.cpp)
+target_link_libraries(lab07 PRIVATE film_lib)
+target_sources(lab07 PRIVATE src/library.cpp)
