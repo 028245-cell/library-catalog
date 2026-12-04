@@ -3,6 +3,11 @@
 #include "doc_series.h"
 #include "film.h"
 
+// Крок 3: одна функція для всіх носіїв, параметр - посилання на базу
+void printItem(const LibraryItem& item) {
+    std::cout << item.describe() << " | хв: " << item.viewingMinutes() << '\n';
+}
+
 int main() {
     // Крок 2: по одному об'єкту кожного класу, виклики напряму
     Film film{"Земля", "Олександр Довженко", 1930, 75, "F-001"};
@@ -11,4 +16,8 @@ int main() {
               << film.dailyRent() << " грн/добу\n";
     std::cout << series.describe() << " | " << series.viewingMinutes() << " хв | "
               << series.dailyRent() << " грн/добу\n";
+
+    // Крок 3: динамічне зв'язування через посилання
+    printItem(film);   // виконається Film::describe
+    printItem(series); // виконається DocSeries::describe
 }
