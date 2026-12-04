@@ -47,4 +47,13 @@ int main() {
         std::cout << numbers.capacity() << ' ';
     }
     std::cout << '\n';
+
+    // Крок 4: цикл за діапазоном і стандартні алгоритми
+    Catalog<int> c;
+    for (int v : {5, 1, 4}) { c.add(v); }
+    std::sort(c.begin(), c.end());
+    for (const auto& v : c) { std::cout << v << ' '; }
+    std::cout << '\n';
+    std::cout << "Більших за 2: "
+              << std::count_if(c.begin(), c.end(), [](int v) { return v > 2; }) << '\n';
 }

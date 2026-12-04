@@ -61,6 +61,18 @@ public:
     std::size_t capacity() const { return capacity_; }
     bool empty() const { return size_ == 0; }
 
+    // Псевдоніми, як у стандартних контейнерах. Для суцільного масиву
+    // найпростіший ітератор - звичайний вказівник.
+    using value_type = T;
+    using iterator = T*;
+    using const_iterator = const T*;
+
+    // begin()/end() у двох версіях: для циклу за діапазоном і алгоритмів.
+    iterator begin() { return data_; }
+    iterator end() { return data_ + size_; }
+    const_iterator begin() const { return data_; }
+    const_iterator end() const { return data_ + size_; }
+
     // Доступ з перевіркою індексу.
     const T& at(std::size_t i) const {
         if (i >= size_) throw std::out_of_range("Catalog::at: індекс поза межами");
