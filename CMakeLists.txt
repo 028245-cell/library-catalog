@@ -70,3 +70,9 @@ add_test(NAME hierarchy_test COMMAND hierarchy_test)
 add_executable(lab07 src/lab07_main.cpp)
 target_link_libraries(lab07 PRIVATE film_lib)
 target_sources(lab07 PRIVATE src/library.cpp)
+
+# ЛР7: тести поліморфізму
+add_executable(polymorphism_test tests/test_polymorphism.cpp src/library.cpp)
+target_include_directories(polymorphism_test SYSTEM PRIVATE third_party)
+target_link_libraries(polymorphism_test PRIVATE film_lib)
+add_test(NAME polymorphism_test COMMAND polymorphism_test)
