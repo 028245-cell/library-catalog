@@ -56,4 +56,24 @@ int main() {
     std::cout << '\n';
     std::cout << "Більших за 2: "
               << std::count_if(c.begin(), c.end(), [](int v) { return v > 2; }) << '\n';
+
+    // Крок 5: кожна шаблонна функція для Catalog<int> і для Catalog<Film>
+    std::cout << "printAll:\n";
+    printAll(c);
+    printAll(catalogFilms);
+    std::cout << "findIf: " << *findIf(c, [](int v) { return v > 3; }) << ", "
+              << findIf(catalogFilms, [](const Film& f) { return f.year() < 1950; })->title()
+              << '\n';
+    std::cout << "countIf: " << countIf(c, [](int v) { return v % 2 == 1; }) << ", "
+              << countIf(catalogFilms, [](const Film& f) { return f.durationMin() > 80; })
+              << '\n';
+    std::cout << "reduce: сума " << reduce(c, 0, [](int acc, int v) { return acc + v; })
+              << ", хвилин "
+              << reduce(catalogFilms, 0, [](int acc, const Film& f) { return acc + f.durationMin(); })
+              << '\n';
+    Catalog<int> doubled = transformTo(c, [](int v) { return v * 2; });
+    Catalog<std::string> titles = transformTo(catalogFilms, [](const Film& f) { return f.title(); });
+    std::cout << "transformTo:\n";
+    printAll(doubled);
+    printAll(titles);
 }

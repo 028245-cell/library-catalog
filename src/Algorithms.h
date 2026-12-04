@@ -1,6 +1,10 @@
 #pragma once
 
 #include <cstddef>
+#include <iostream>
+#include <type_traits>
+
+#include "Catalog.h"
 
 // ЛР8: шаблонні функції над будь-яким контейнером.
 // Жодного класу предметної області тут немає.
@@ -23,4 +27,30 @@ std::size_t countIf(const Container& c, Pred pred) {
         if (pred(item)) ++count;
     }
     return count;
+}
+
+// Виведення всіх елементів у потік (за замовчуванням std::cout).
+template <typename Container>
+void printAll(const Container& c, std::ostream& os = std::cout) {
+    // typename обов'язкове: ім'я залежить від параметра шаблону
+    using Iter = typename Container::const_iterator;
+    for (Iter it = c.begin(); it != c.end(); ++it) {
+        os << *it << '\n';
+    }
+}
+
+// Новий Catalog із результатів застосування f до кожного елемента.
+template <typename Container, typename Func>
+auto transformTo(const Container& c, Func f) {
+    using R = std::decay_t<decltype(f(*c.begin()))>; // тип результату f
+    Catalog<R> result;
+    for (const auto& item : c) result.add(f(item));
+    return result;
+}
+
+// Зведення до одного значення: acc = op(acc, елемент), починаючи з init.
+template <typename Container, typename T, typename Op>
+T reduce(const Container& c, T init, Op op) {
+    for (const auto& item : c) init = op(init, item);
+    return init;
 }
