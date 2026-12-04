@@ -4,6 +4,7 @@
 #include "doc_series.h"
 #include "film.h"
 #include "library.h"
+#include "loan.h"
 
 int main() {
     Film film{"Земля", "Олександр Довженко", 1930, 75, "F-001"};
@@ -23,4 +24,9 @@ int main() {
     // Крок 5: приховування імен
     std::cout << film.describe() << '\n';
     std::cout << film.describe(40) << '\n';
+
+    // Крок 6: видача - композиція, Loan нічого не успадковує
+    Loan loan{42, film, "2026-12-04", "2026-12-18"};
+    std::cout << "Абонемент " << loan.viewerCard() << ": " << loan.item().title() << " до "
+              << loan.due() << '\n';
 }
