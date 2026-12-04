@@ -80,3 +80,9 @@ add_test(NAME polymorphism_test COMMAND polymorphism_test)
 # ЛР8: шаблони
 add_executable(lab08 src/lab08_main.cpp)
 target_link_libraries(lab08 PRIVATE film_lib)
+
+# ЛР8: тести шаблонів
+add_executable(templates_test tests/test_templates.cpp)
+target_include_directories(templates_test SYSTEM PRIVATE third_party)
+target_link_libraries(templates_test PRIVATE film_lib)
+add_test(NAME templates_test COMMAND templates_test)
