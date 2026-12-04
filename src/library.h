@@ -1,18 +1,22 @@
 #pragma once
-#include <iosfwd>
+#include <cstddef>
+#include <memory>
+#include <utility>
 #include <vector>
 
-#include "film.h"
+#include "LibraryItem.h"
 
-// Каталог фільмотеки: збереження й відновлення через << і >>.
+// Каталог фільмотеки (ЛР6): різнорідні одиниці фонду в одному контейнері.
+// Каталог володіє елементами через std::unique_ptr на базу.
 class Library {
 public:
-    void add(const Film& f) { films_.push_back(f); }
-    const std::vector<Film>& films() const { return films_; }
+    void add(std::unique_ptr<LibraryItem> item) { items_.push_back(std::move(item)); }
+    std::size_t size() const { return items_.size(); }
+    const LibraryItem& at(std::size_t i) const { return *items_.at(i); }
 
-    void save(std::ostream& os) const;
-    void load(std::istream& is);
+    // Вибірка за роком через спільний інтерфейс бази.
+    std::vector<const LibraryItem*> byYear(int year) const;
 
 private:
-    std::vector<Film> films_;
+    std::vector<std::unique_ptr<LibraryItem>> items_;
 };

@@ -58,3 +58,4 @@ add_test(NAME operators_test COMMAND operators_test)
 # ЛР6: ієрархія успадкування
 add_executable(lab06 src/lab06_main.cpp)
 target_link_libraries(lab06 PRIVATE film_lib)
+target_sources(lab06 PRIVATE src/library.cpp)

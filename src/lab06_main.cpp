@@ -1,7 +1,9 @@
 #include <iostream>
+#include <memory>
 
 #include "doc_series.h"
 #include "film.h"
+#include "library.h"
 
 int main() {
     Film film{"Земля", "Олександр Довженко", 1930, 75, "F-001"};
@@ -10,4 +12,11 @@ int main() {
     // Крок 3: одна функція для обох похідних типів, без приведення
     printCard(film);
     printCard(series);
+
+    // Крок 4: каталог зберігає різнорідні елементи через unique_ptr на базу
+    Library lib;
+    lib.add(std::make_unique<Film>("Атлантида", "Валентин Васянович", 2019, 106, "F-002"));
+    lib.add(std::make_unique<DocSeries>("D-002", "Земля козаків", 2019, 4));
+    std::cout << "У каталозі " << lib.size() << ", за 2019 рік: " << lib.byYear(2019).size()
+              << '\n';
 }

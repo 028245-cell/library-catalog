@@ -6,7 +6,7 @@
 #include <sstream>
 #include <vector>
 
-#include "library.h"
+#include "film.h"
 #include "money.h"
 
 int main() {
@@ -45,18 +45,17 @@ int main() {
     if (!(bad >> film)) std::cout << "Помилка формату, фільм не змінено: " << film << '\n';
 
     // Крок 6: запис у файл, читання, порівняння
-    Library lib;
-    for (const Film& f : unique) lib.add(f);
+    // (ЛР6: Library тепер зберігає LibraryItem, тому тут звичайний вектор фільмів)
     {
         std::ofstream out("catalog.txt");
-        lib.save(out);
+        for (const Film& f : unique) out << f << '\n';
     }
-    Library restored;
+    std::vector<Film> restored;
     std::ifstream in("catalog.txt");
-    restored.load(in);
+    Film f;
+    while (in >> f) restored.push_back(f);
     std::cout << "\nФайл catalog.txt:\n";
-    restored.save(std::cout);
-    bool same = std::equal(lib.films().begin(), lib.films().end(),
-                           restored.films().begin(), restored.films().end());
+    for (const Film& g : restored) std::cout << g << '\n';
+    bool same = std::equal(unique.begin(), unique.end(), restored.begin(), restored.end());
     std::cout << (same ? "каталог відновлено без втрат" : "каталог відрізняється") << '\n';
 }
