@@ -39,4 +39,12 @@ int main() {
     for (const auto& text : lib.filter(longer)) {
         std::cout << "  " << text << '\n';
     }
+
+    // Крок 8: наповнення в циклі й очищення методом clear()
+    for (int i = 1; i <= 100; ++i) {
+        lib.add(std::make_unique<DocSeries>("D-" + std::to_string(i), "Сезон", 2020, i));
+    }
+    std::cout << "Після циклу: " << lib.size() << '\n';
+    lib.clear();
+    std::cout << "Після clear(): " << lib.size() << '\n';
 }
