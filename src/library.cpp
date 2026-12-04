@@ -19,3 +19,35 @@ void Library::printCatalog() const {
                   << item->dailyRent() << " грн/добу\n";
     }
 }
+
+// ===== ЛР7 крок 5: поліморфні операції над колекцією =====
+
+// Сума вартості оренди всіх елементів за добу.
+double Library::totalDailyRent() const {
+    double sum = 0.0;
+    for (const auto& item : items_) {
+        sum += item->dailyRent(); // динамічний виклик
+    }
+    return sum;
+}
+
+// Елемент із найбільшою тривалістю перегляду.
+const LibraryItem* Library::longestViewing() const {
+    const LibraryItem* best = nullptr;
+    for (const auto& item : items_) {
+        if (best == nullptr || item->viewingMinutes() > best->viewingMinutes()) {
+            best = item.get();
+        }
+    }
+    return best;
+}
+
+// Описи елементів, для яких предикат повертає true.
+std::vector<std::string> Library::filter(
+    const std::function<bool(const LibraryItem&)>& pred) const {
+    std::vector<std::string> result;
+    for (const auto& item : items_) {
+        if (pred(*item)) result.push_back(item->describe());
+    }
+    return result;
+}

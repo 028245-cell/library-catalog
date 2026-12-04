@@ -30,4 +30,13 @@ int main() {
     lib.add(std::make_unique<Film>("Тіні забутих предків", "Сергій Параджанов", 1965, 97, "F-003"));
     std::cout << "\nКаталог:\n";
     lib.printCatalog();
+
+    // Крок 5: підсумок, максимум і фільтр - лише через інтерфейс
+    std::cout << "Оренда всього каталогу за добу: " << lib.totalDailyRent() << " грн\n";
+    std::cout << "Найдовший перегляд: " << lib.longestViewing()->describe() << '\n';
+    std::cout << "Довші за 100 хв:\n";
+    auto longer = [](const LibraryItem& i) { return i.viewingMinutes() > 100; };
+    for (const auto& text : lib.filter(longer)) {
+        std::cout << "  " << text << '\n';
+    }
 }

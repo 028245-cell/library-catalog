@@ -1,6 +1,8 @@
 #pragma once
 #include <cstddef>
+#include <functional>
 #include <memory>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -19,6 +21,11 @@ public:
 
     // ЛР7 крок 4: виведення всього каталогу одним циклом, без if за типом.
     void printCatalog() const;
+
+    // ЛР7 крок 5: операції лише через інтерфейс, без імен конкретних класів.
+    double totalDailyRent() const;              // сума оренди за добу
+    const LibraryItem* longestViewing() const;  // найдовший перегляд, nullptr якщо порожньо
+    std::vector<std::string> filter(const std::function<bool(const LibraryItem&)>& pred) const;
 
 private:
     std::vector<std::unique_ptr<LibraryItem>> items_;
