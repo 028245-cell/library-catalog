@@ -36,10 +36,10 @@ public:
     static int liveCount();
 
     // --- Читання стану (id(), title(), year() успадковано від LibraryItem)
-    const std::string& director() const { return director_; }
-    int durationMin() const { return durationMin_; }
-    int totalLicenses() const { return totalLicenses_; }
-    int availableLicenses() const { return availableLicenses_; }
+    const std::string& director() const noexcept { return director_; }
+    int durationMin() const noexcept { return durationMin_; }
+    int totalLicenses() const noexcept { return totalLicenses_; }
+    int availableLicenses() const noexcept { return availableLicenses_; }
 
     // --- Обчислювальні методи (нічого не зберігають) ---
     int licensesInUse() const;        // скільки ліцензій зараз видано
@@ -62,7 +62,7 @@ public:
 
     // ЛР4: актори фільму
     void addActor(const std::string& name) { actors_.add(name); }
-    const ActorList& actors() const { return actors_; }
+    const ActorList& actors() const noexcept { return actors_; }
 
 private:
     // Перевіряє всі пункти інваріанта в тому самому порядку.

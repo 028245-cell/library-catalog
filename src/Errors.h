@@ -14,7 +14,7 @@ class FilmNotFound : public LibraryError {
 public:
     explicit FilmNotFound(const std::string& id)
         : LibraryError("немає фільму з кодом " + id), id_(id) {}
-    const std::string& id() const { return id_; }
+    const std::string& id() const noexcept { return id_; }
 
 private:
     std::string id_;
@@ -25,8 +25,8 @@ class InvalidRecord : public LibraryError {
 public:
     InvalidRecord(const std::string& field, const std::string& value)
         : LibraryError("некоректне поле " + field + ": " + value), field_(field), value_(value) {}
-    const std::string& field() const { return field_; }
-    const std::string& value() const { return value_; }
+    const std::string& field() const noexcept { return field_; }
+    const std::string& value() const noexcept { return value_; }
 
 private:
     std::string field_;
@@ -39,7 +39,7 @@ public:
     StorageError(int line, const std::string& text)
         : LibraryError("пошкоджений файл каталогу, рядок " + std::to_string(line) + ": " + text),
           line_(line) {}
-    int line() const { return line_; }
+    int line() const noexcept { return line_; }
 
 private:
     int line_;
@@ -50,7 +50,7 @@ class DuplicateId : public LibraryError {
 public:
     explicit DuplicateId(const std::string& id)
         : LibraryError("код уже є в каталозі: " + id), id_(id) {}
-    const std::string& id() const { return id_; }
+    const std::string& id() const noexcept { return id_; }
 
 private:
     std::string id_;

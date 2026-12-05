@@ -100,3 +100,9 @@ add_test(NAME stl_test COMMAND stl_test)
 # ЛР10: винятки й гарантії безпеки
 add_executable(lab10 src/lab10_main.cpp src/library.cpp)
 target_link_libraries(lab10 PRIVATE film_lib)
+
+# ЛР10: тести поведінки при винятках
+add_executable(exceptions_test tests/test_exceptions.cpp src/library.cpp)
+target_include_directories(exceptions_test SYSTEM PRIVATE third_party)
+target_link_libraries(exceptions_test PRIVATE film_lib)
+add_test(NAME exceptions_test COMMAND exceptions_test)

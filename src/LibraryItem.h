@@ -18,9 +18,9 @@ public:
     virtual LibraryItem* clone() const = 0;   // копія того самого типу
 
     // Константні геттери спільних полів.
-    const std::string& id() const { return id_; }
-    const std::string& title() const { return title_; }
-    int year() const { return year_; }
+    const std::string& id() const noexcept { return id_; }
+    const std::string& title() const noexcept { return title_; }
+    int year() const noexcept { return year_; }
 
     // Зміна назви з перевіркою: InvalidRecord і без змін, якщо назва погана.
     void setTitle(const std::string& title);

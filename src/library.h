@@ -25,8 +25,8 @@ bool directorLess(const LibraryItem& a, const LibraryItem& b);
 class Library {
 public:
     void add(std::unique_ptr<LibraryItem> item); // ЛР9: оновлює й індекс
-    std::size_t size() const { return items_.size(); }
-    void clear() { items_.clear(); index_.clear(); } // ЛР7 крок 8: знищує всі елементи
+    std::size_t size() const noexcept { return items_.size(); }
+    void clear() noexcept { items_.clear(); index_.clear(); } // ЛР7 крок 8: знищує всі елементи
     const LibraryItem& at(std::size_t i) const { return *items_.at(i); }
 
     // Вибірка за роком через спільний інтерфейс бази.
@@ -42,8 +42,8 @@ public:
 
     // ЛР9 крок 2: ітератори базового вектора - Library працює в range-for і алгоритмах
     using const_iterator = std::vector<std::unique_ptr<LibraryItem>>::const_iterator;
-    const_iterator begin() const { return items_.begin(); }
-    const_iterator end() const { return items_.end(); }
+    const_iterator begin() const noexcept { return items_.begin(); }
+    const_iterator end() const noexcept { return items_.end(); }
     void load(std::vector<std::unique_ptr<LibraryItem>> items); // завантаження з reserve
 
     // ЛР9 крок 3: пошук і перевірки через алгоритми

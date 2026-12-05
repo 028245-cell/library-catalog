@@ -10,7 +10,7 @@ public:
     // База ініціалізується у списку ініціалізації, далі власне поле.
     DocSeries(std::string id, std::string title, int year, int episodes);
 
-    int episodes() const { return episodes_; }
+    int episodes() const noexcept { return episodes_; }
     void addEpisode() { ++episodes_; } // вийшов новий епізод
 
     // ЛР7: реалізація інтерфейсу LibraryItem
