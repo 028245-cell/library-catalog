@@ -51,3 +51,11 @@ std::vector<std::string> Library::filter(
     }
     return result;
 }
+
+// ===== ЛР9 крок 2: завантаження каталогу =====
+
+// Місце під усі елементи виділяється одразу, без перевиділень під час додавання.
+void Library::load(std::vector<std::unique_ptr<LibraryItem>> items) {
+    items_.reserve(items_.size() + items.size());
+    for (auto& item : items) add(std::move(item));
+}

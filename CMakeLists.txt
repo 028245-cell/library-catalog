@@ -86,3 +86,7 @@ add_executable(templates_test tests/test_templates.cpp)
 target_include_directories(templates_test SYSTEM PRIVATE third_party)
 target_link_libraries(templates_test PRIVATE film_lib)
 add_test(NAME templates_test COMMAND templates_test)
+
+# ЛР9: стандартна бібліотека
+add_executable(lab09 src/lab09_main.cpp src/library.cpp)
+target_link_libraries(lab09 PRIVATE film_lib)

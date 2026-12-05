@@ -28,6 +28,12 @@ public:
     const LibraryItem* longestViewing() const;  // найдовший перегляд, nullptr якщо порожньо
     std::vector<std::string> filter(const std::function<bool(const LibraryItem&)>& pred) const;
 
+    // ЛР9 крок 2: ітератори базового вектора - Library працює в range-for і алгоритмах
+    using const_iterator = std::vector<std::unique_ptr<LibraryItem>>::const_iterator;
+    const_iterator begin() const { return items_.begin(); }
+    const_iterator end() const { return items_.end(); }
+    void load(std::vector<std::unique_ptr<LibraryItem>> items); // завантаження з reserve
+
 private:
     std::vector<std::unique_ptr<LibraryItem>> items_;
 };
