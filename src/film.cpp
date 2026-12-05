@@ -177,3 +177,40 @@ std::istream& operator>>(std::istream& is, Film& f) {
 std::string Film::describe() const {
     return title() + " (" + std::to_string(year()) + "), реж. " + director_;
 }
+
+// ===== ЛР11: розбір текстового запису =====
+#include <sstream>
+
+namespace {
+// Ціле число без зайвого тексту: після числа можуть бути лише пробіли.
+bool parseInt(const std::string& text, int& value) {
+    std::istringstream ss(text);
+    return ss >> value && (ss >> std::ws).eof();
+}
+} // namespace
+
+bool parseRecord(const std::string& line, Film& out, std::string& reason) {
+    std::istringstream ss(line);
+    std::string id, title, director, yearText, minutesText;
+    if (!std::getline(ss, id, ';') || !std::getline(ss, title, ';') ||
+        !std::getline(ss, director, ';') || !std::getline(ss, yearText, ';') ||
+        !std::getline(ss, minutesText)) {
+        reason = "бракує полів";
+        return false;
+    }
+    int year = 0, minutes = 0;
+    if (!parseInt(yearText, year)) {
+        reason = "рік не є цілим числом: " + yearText;
+        return false;
+    }
+    if (!parseInt(minutesText, minutes)) {
+        reason = "тривалість не є цілим числом: " + minutesText;
+        return false;
+    }
+    reason = fieldError(id, title, director, year, minutes);
+    if (!reason.empty()) {
+        return false;
+    }
+    out = Film{title, director, year, minutes, id}; // точка коміту
+    return true;
+}

@@ -97,3 +97,7 @@ inline bool operator!=(const Film& a, const Film& b) { return !(a == b); }
 #include <iosfwd>
 std::ostream& operator<<(std::ostream& os, const Film& f);
 std::istream& operator>>(std::istream& is, Film& f);
+
+// ЛР11: розбір запису "код;назва;режисер;рік;хвилини". Не кидає: у разі
+// відмови повертає false, фільм не змінює, причину записує в reason.
+bool parseRecord(const std::string& line, Film& out, std::string& reason);
