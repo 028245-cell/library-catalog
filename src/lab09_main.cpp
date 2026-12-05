@@ -40,4 +40,18 @@ int main() {
               << (lib.allOf([](const LibraryItem& i) { return i.viewingMinutes() > 90; }) ? "так" : "ні")
               << '\n';
     std::cout << "Найдовший: " << lib.longestViewing()->describe() << '\n';
+
+    // Крок 4: каталог у трьох порядках і вибірка через copy_if
+    auto printList = [](const std::vector<const LibraryItem*>& items) {
+        for (const auto* item : items) std::cout << "  " << item->describe() << '\n';
+    };
+    std::cout << "\nЗа роком:\n";
+    printList(lib.sorted());
+    std::cout << "За назвою:\n";
+    printList(lib.sorted(titleLess));
+    std::cout << "За режисером, у межах режисера за роком:\n";
+    printList(lib.sortedByDirectorThenYear());
+    auto after2015 = [](const LibraryItem& i) { return i.year() > 2015; };
+    std::cout << "Після 2015 року (" << lib.countIf(after2015) << "):\n";
+    printList(lib.select(after2015));
 }

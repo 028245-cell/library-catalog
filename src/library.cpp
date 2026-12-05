@@ -1,13 +1,11 @@
 #include "library.h"
 #include <algorithm>
+#include <iterator>
+#include "film.h"
 
 // Повертає вказівники (без володіння) на елементи заданого року.
 std::vector<const LibraryItem*> Library::byYear(int year) const {
-    std::vector<const LibraryItem*> result;
-    for (const auto& item : items_) {
-        if (item->year() == year) result.push_back(item.get());
-    }
-    return result;
+    return select([year](const LibraryItem& item) { return item.year() == year; });
 }
 
 // ===== ЛР7 крок 4: поліморфне виведення каталогу =====
@@ -71,4 +69,54 @@ bool Library::anyOf(const Pred& pred) const {
 
 bool Library::allOf(const Pred& pred) const {
     return std::all_of(items_.begin(), items_.end(), [&pred](const auto& item) { return pred(*item); });
+}
+
+// ===== ЛР9 крок 4: сортування й вибірка =====
+
+namespace {
+// Режисер є лише у фільму, для інших носіїв - порожній рядок.
+std::string directorOf(const LibraryItem& item) {
+    const auto* film = dynamic_cast<const Film*>(&item);
+    return film ? film->director() : std::string{};
+}
+} // namespace
+
+bool yearLess(const LibraryItem& a, const LibraryItem& b) { return a.year() < b.year(); }
+bool titleLess(const LibraryItem& a, const LibraryItem& b) { return a.title() < b.title(); }
+bool directorLess(const LibraryItem& a, const LibraryItem& b) { return directorOf(a) < directorOf(b); }
+
+std::vector<const LibraryItem*> Library::pointers() const {
+    std::vector<const LibraryItem*> result;
+    result.reserve(items_.size());
+    std::transform(items_.begin(), items_.end(), std::back_inserter(result),
+                   [](const auto& item) { return item.get(); });
+    return result;
+}
+
+// std::sort: рівні елементи можуть переставитися, для одного критерію це неважливо.
+std::vector<const LibraryItem*> Library::sorted(const Less& less) const {
+    auto result = pointers();
+    std::sort(result.begin(), result.end(),
+              [&less](const LibraryItem* a, const LibraryItem* b) { return less(*a, *b); });
+    return result;
+}
+
+// Спершу за роком, потім стабільно за режисером - у межах режисера роки лишаються по порядку.
+std::vector<const LibraryItem*> Library::sortedByDirectorThenYear() const {
+    auto result = sorted(yearLess);
+    std::stable_sort(result.begin(), result.end(),
+                     [](const LibraryItem* a, const LibraryItem* b) { return directorLess(*a, *b); });
+    return result;
+}
+
+std::vector<const LibraryItem*> Library::select(const Pred& pred) const {
+    const auto all = pointers();
+    std::vector<const LibraryItem*> result;
+    std::copy_if(all.begin(), all.end(), std::back_inserter(result),
+                 [&pred](const LibraryItem* item) { return pred(*item); });
+    return result;
+}
+
+std::size_t Library::countIf(const Pred& pred) const {
+    return std::count_if(items_.begin(), items_.end(), [&pred](const auto& item) { return pred(*item); });
 }

@@ -8,6 +8,11 @@
 
 #include "LibraryItem.h"
 
+// ЛР9 крок 4: критерії сортування (режисер є лише у Film)
+bool yearLess(const LibraryItem& a, const LibraryItem& b);
+bool titleLess(const LibraryItem& a, const LibraryItem& b);
+bool directorLess(const LibraryItem& a, const LibraryItem& b);
+
 // Каталог фільмотеки (ЛР6, ЛР7): різнорідні одиниці фонду в одному контейнері.
 // Каталог володіє елементами через std::unique_ptr на базу.
 class Library {
@@ -40,6 +45,14 @@ public:
     bool anyOf(const Pred& pred) const;
     bool allOf(const Pred& pred) const;
 
+    // ЛР9 крок 4: сортування й вибірка - вектори вказівників без володіння
+    using Less = std::function<bool(const LibraryItem&, const LibraryItem&)>;
+    std::vector<const LibraryItem*> sorted(const Less& less = yearLess) const;
+    std::vector<const LibraryItem*> sortedByDirectorThenYear() const;
+    std::vector<const LibraryItem*> select(const Pred& pred) const;
+    std::size_t countIf(const Pred& pred) const;
+
 private:
+    std::vector<const LibraryItem*> pointers() const; // вказівники на всі елементи
     std::vector<std::unique_ptr<LibraryItem>> items_;
 };

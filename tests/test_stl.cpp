@@ -45,3 +45,36 @@ TEST_CASE("any_of і all_of над каталогом") {
     CHECK(lib.allOf([](const LibraryItem& i) { return i.viewingMinutes() >= 70; }));
     CHECK_FALSE(lib.allOf([](const LibraryItem& i) { return i.year() > 1950; }));
 }
+
+TEST_CASE("три порядки сортування") {
+    const Library lib = eightFilms();
+    const auto years = lib.sorted();
+    CHECK(years.front()->title() == "Арсенал");
+    CHECK(years.back()->title() == "Памфір");
+    const auto titles = lib.sorted(titleLess);
+    CHECK(titles[1]->title() == "Атлантида");
+    CHECK(titles.back()->title() == "Тіні забутих предків");
+    const auto directors = lib.sorted(directorLess);
+    CHECK(directors.front()->title() == "Мої думки тихі");
+    CHECK(directors.back()->title() == "Тіні забутих предків");
+}
+
+TEST_CASE("стабільне сортування: у межах режисера фільми йдуть за роком") {
+    const Library lib = eightFilms();
+    const auto films = lib.sortedByDirectorThenYear();
+    REQUIRE(films.size() == 8);
+    CHECK(films[2]->title() == "Атлантида"); // Васянович, 2019
+    CHECK(films[3]->title() == "Відблиск");  // Васянович, 2021
+    CHECK(films[5]->title() == "Арсенал");   // Довженко, 1929
+    CHECK(films[6]->title() == "Земля");     // Довженко, 1930
+}
+
+TEST_CASE("вибірка фільмів після 2015 року") {
+    const Library lib = eightFilms();
+    const auto after2015 = [](const LibraryItem& i) { return i.year() > 2015; };
+    const auto found = lib.select(after2015);
+    REQUIRE(found.size() == 5);
+    CHECK(found[0]->title() == "Атлантида");
+    CHECK(found[4]->title() == "Памфір");
+    CHECK(lib.countIf(after2015) == 5);
+}
