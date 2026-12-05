@@ -96,3 +96,7 @@ add_executable(stl_test tests/test_stl.cpp src/library.cpp)
 target_include_directories(stl_test SYSTEM PRIVATE third_party)
 target_link_libraries(stl_test PRIVATE film_lib)
 add_test(NAME stl_test COMMAND stl_test)
+
+# ЛР10: винятки й гарантії безпеки
+add_executable(lab10 src/lab10_main.cpp src/library.cpp)
+target_link_libraries(lab10 PRIVATE film_lib)
