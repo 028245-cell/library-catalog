@@ -28,4 +28,16 @@ int main() {
     std::cout << "Завантажено " << lib.size() << ":";
     for (const auto& item : lib) std::cout << ' ' << item->id();
     std::cout << '\n';
+
+    // Крок 3: пошук через find_if (є і немає), any_of, all_of, max_element
+    auto it = lib.findById("F-003");
+    std::cout << "F-003: " << (it != lib.end() ? (*it)->title() : "немає") << '\n';
+    it = lib.findById("F-999");
+    std::cout << "F-999: " << (it != lib.end() ? (*it)->title() : "немає") << '\n';
+    std::cout << "Є фільм до 1930 року: "
+              << (lib.anyOf([](const LibraryItem& i) { return i.year() < 1930; }) ? "так" : "ні") << '\n';
+    std::cout << "Усі довші за 90 хв: "
+              << (lib.allOf([](const LibraryItem& i) { return i.viewingMinutes() > 90; }) ? "так" : "ні")
+              << '\n';
+    std::cout << "Найдовший: " << lib.longestViewing()->describe() << '\n';
 }

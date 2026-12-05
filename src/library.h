@@ -34,6 +34,12 @@ public:
     const_iterator end() const { return items_.end(); }
     void load(std::vector<std::unique_ptr<LibraryItem>> items); // завантаження з reserve
 
+    // ЛР9 крок 3: пошук і перевірки через алгоритми
+    using Pred = std::function<bool(const LibraryItem&)>;
+    const_iterator findById(const std::string& id) const; // end(), якщо не знайдено
+    bool anyOf(const Pred& pred) const;
+    bool allOf(const Pred& pred) const;
+
 private:
     std::vector<std::unique_ptr<LibraryItem>> items_;
 };

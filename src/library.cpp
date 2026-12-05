@@ -1,4 +1,5 @@
 #include "library.h"
+#include <algorithm>
 
 // Повертає вказівники (без володіння) на елементи заданого року.
 std::vector<const LibraryItem*> Library::byYear(int year) const {
@@ -33,13 +34,10 @@ double Library::totalDailyRent() const {
 
 // Елемент із найбільшою тривалістю перегляду.
 const LibraryItem* Library::longestViewing() const {
-    const LibraryItem* best = nullptr;
-    for (const auto& item : items_) {
-        if (best == nullptr || item->viewingMinutes() > best->viewingMinutes()) {
-            best = item.get();
-        }
-    }
-    return best;
+    const auto it = std::max_element(items_.begin(), items_.end(), [](const auto& a, const auto& b) {
+        return a->viewingMinutes() < b->viewingMinutes();
+    });
+    return it == items_.end() ? nullptr : it->get();
 }
 
 // Описи елементів, для яких предикат повертає true.
@@ -58,4 +56,19 @@ std::vector<std::string> Library::filter(
 void Library::load(std::vector<std::unique_ptr<LibraryItem>> items) {
     items_.reserve(items_.size() + items.size());
     for (auto& item : items) add(std::move(item));
+}
+
+// ===== ЛР9 крок 3: пошук і перевірки =====
+
+Library::const_iterator Library::findById(const std::string& id) const {
+    return std::find_if(items_.begin(), items_.end(),
+                        [&id](const auto& item) { return item->id() == id; });
+}
+
+bool Library::anyOf(const Pred& pred) const {
+    return std::any_of(items_.begin(), items_.end(), [&pred](const auto& item) { return pred(*item); });
+}
+
+bool Library::allOf(const Pred& pred) const {
+    return std::all_of(items_.begin(), items_.end(), [&pred](const auto& item) { return pred(*item); });
 }
