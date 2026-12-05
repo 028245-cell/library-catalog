@@ -162,3 +162,75 @@ TEST_CASE("обірваний файл: StorageError, розмір катало�
     CHECK_THROWS_AS(storage.load(lib, path), StorageError);
     CHECK(lib.size() == 1);
 }
+
+// Каталог із n фільмів з різними полями
+static Library manyFilms(int n) {
+    Library lib;
+    for (int i = 1; i <= n; ++i) {
+        const std::string number = std::to_string(i);
+        lib.add(std::make_unique<Film>("Фільм " + number, "Режисер " + number, 2000 + i, 60 + i,
+                                       "F-" + std::to_string(100 + i)));
+    }
+    return lib;
+}
+
+TEST_CASE("круговий тест каталогу з 0, 1 і 20 фільмів") {
+    const std::string path = tempPath("lr12_many.dat");
+    const CatalogStorage storage;
+    for (int n : {0, 1, 20}) {
+        const Library saved = manyFilms(n);
+        storage.save(saved, path);
+        Library loaded = threeFilms();
+        storage.load(loaded, path);
+        CHECK(loaded.size() == saved.size());
+        CHECK(bytesOf(loaded) == bytesOf(saved));
+    }
+}
+
+TEST_CASE("фільм і серіал в одному файлі: типи й обидва індекси після завантаження") {
+    const std::string path = tempPath("lr12_mixed.dat");
+    const CatalogStorage storage;
+    Library saved = threeFilms();
+    saved.add(std::make_unique<DocSeries>("D-001", "Таємниці Карпат", 2021, 6));
+    storage.save(saved, path);
+    Library loaded;
+    storage.load(loaded, path);
+    CHECK(dynamic_cast<const DocSeries*>(&loaded.at(3)) != nullptr);
+    CHECK(loaded.getById("D-001").title() == "Таємниці Карпат"); // індекс за кодом
+    CHECK(loaded.groupByDirector().size() == 3);                  // індекс за режисером
+}
+
+TEST_CASE("рядки з кирилицею й роздільниками всередині переживають файл") {
+    const std::string path = tempPath("lr12_text.dat");
+    const CatalogStorage storage;
+    Library saved;
+    auto film = std::make_unique<Film>("Земля; \"Арсенал\",\tтом 1\nчастина 2", "Олександр Довженко",
+                                       1930, 75, "F-001");
+    film->setMedium("цифровий, 4K");
+    saved.add(std::move(film));
+    storage.save(saved, path);
+    Library loaded;
+    storage.load(loaded, path);
+    CHECK(loaded.at(0).title() == "Земля; \"Арсенал\",\tтом 1\nчастина 2");
+    CHECK(bytesOf(loaded) == bytesOf(saved));
+}
+
+// Кожен SUBCASE псує коректний файл по-своєму; далі спільна перевірка відмови
+TEST_CASE("пошкоджений файл: StorageError, каталог не змінився") {
+    const std::string path = tempPath("lr12_broken.dat");
+    const CatalogStorage storage;
+    storage.save(threeFilms(), path);
+    std::string bytes = readFile(path);
+    SUBCASE("чужа сигнатура") { bytes.replace(0, 4, "ZIP!"); }
+    SUBCASE("версія з майбутнього") { bytes[4] = 2; }
+    SUBCASE("обірваний файл") { bytes.resize(bytes.size() / 2); }
+    SUBCASE("лічильник більший за кількість записів") { bytes[6] = 4; }
+    SUBCASE("лічильник менший за кількість записів") { bytes[6] = 2; }
+    SUBCASE("неправдоподібна довжина рядка") { bytes.replace(12, 4, "\xff\xff\xff\x7f"); }
+    writeFile(path, bytes);
+    Library lib = manyFilms(2);
+    const std::string before = bytesOf(lib);
+    CHECK_THROWS_AS(storage.load(lib, path), StorageError);
+    CHECK(lib.size() == 2);
+    CHECK(bytesOf(lib) == before);
+}
