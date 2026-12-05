@@ -183,3 +183,18 @@ const LibraryItem& Library::getById(const std::string& id) const {
     if (it == end()) throw FilmNotFound(id);
     return **it;
 }
+
+// Сильна гарантія: у разі винятку каталог лишається незмінним.
+void Library::importBatch(const std::vector<Film>& batch) {
+    std::vector<std::unique_ptr<LibraryItem>> items; // копія колекції
+    items.reserve(items_.size() + batch.size());     // може кинути
+    for (const auto& item : items_) items.emplace_back(item->clone()); // може кинути
+    auto index = index_;                             // може кинути
+    for (const Film& film : batch) {
+        if (index.count(film.id()) != 0) throw DuplicateId(film.id());
+        index.emplace(film.id(), items.size());        // може кинути
+        items.push_back(std::make_unique<Film>(film)); // може кинути
+    }
+    items_.swap(items); // точка коміту: swap не кидає
+    index_.swap(index); // не кидає
+}

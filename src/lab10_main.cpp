@@ -3,6 +3,7 @@
 #include <memory>
 #include <sstream>
 #include <string>
+#include <vector>
 
 #include "Errors.h"
 #include "film.h"
@@ -57,4 +58,15 @@ int main() {
     } catch (...) {
         std::cout << "невідома помилка\n";
     }
+
+    // Крок 5: партія, останній запис якої - дублікат
+    const std::size_t before = lib.size();
+    const std::vector<Film> batch{Film("Хайтарма", "Ахтем Сеітаблаєв", 2013, 99, "F-011"),
+                                  Film("Земля", "Олександр Довженко", 1930, 75, "F-001")};
+    try {
+        lib.importBatch(batch);
+    } catch (const DuplicateId& e) {
+        std::cout << "партію не імпортовано, повторний код " << e.id() << '\n';
+    }
+    std::cout << "розмір до імпорту " << before << ", після " << lib.size() << '\n';
 }

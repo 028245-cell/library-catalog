@@ -18,6 +18,10 @@ bool directorLess(const LibraryItem& a, const LibraryItem& b);
 
 // Каталог фільмотеки (ЛР6, ЛР7): різнорідні одиниці фонду в одному контейнері.
 // Каталог володіє елементами через std::unique_ptr на базу.
+// ЛР10, гарантії щодо винятків для решти публічних методів:
+// - сильна: getById, at і решта константних методів (нічого не змінюють);
+// - базова: add, load (частина партії може лишитися), removeOlderThan;
+// - не кидають: size, clear, begin, end.
 class Library {
 public:
     void add(std::unique_ptr<LibraryItem> item); // ЛР9: оновлює й індекс
@@ -64,6 +68,9 @@ public:
     int totalMinutes() const; // сумарна тривалість колекції, хв
     std::vector<std::string> descriptions() const;
     std::size_t removeOlderThan(int year); // списує записи, старші за year; повертає кількість
+
+    // ЛР10: сильна гарантія - у разі винятку каталог лишається незмінним
+    void importBatch(const std::vector<Film>& batch);
 
 private:
     std::vector<const LibraryItem*> pointers() const; // вказівники на всі елементи
