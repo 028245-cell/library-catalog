@@ -106,3 +106,9 @@ add_executable(exceptions_test tests/test_exceptions.cpp src/library.cpp)
 target_include_directories(exceptions_test SYSTEM PRIVATE third_party)
 target_link_libraries(exceptions_test PRIVATE film_lib)
 add_test(NAME exceptions_test COMMAND exceptions_test)
+
+# ЛР11: тести введення-виведення
+add_executable(io_test tests/test_io.cpp)
+target_include_directories(io_test SYSTEM PRIVATE third_party)
+target_link_libraries(io_test PRIVATE film_lib)
+add_test(NAME io_test COMMAND io_test)
