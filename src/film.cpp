@@ -136,10 +136,12 @@ Film::~Film() {
 // ===== ЛР5: виведення фільму =====
 #include <iomanip>
 
-// Поля через пробіл, назва й режисер у лапках через std::quoted.
+// ЛР11: код, назва, режисер, рік і хвилини через пробіл; текстові поля
+// через std::quoted, щоб пробіли й лапки пережили читання назад.
+// Кінець рядка не виводимо: його ставить той, хто викликає.
 std::ostream& operator<<(std::ostream& os, const Film& f) {
-    return os << std::quoted(f.title()) << ' ' << std::quoted(f.director()) << ' '
-              << f.year() << ' ' << f.durationMin();
+    return os << std::quoted(f.id()) << ' ' << std::quoted(f.title()) << ' '
+              << std::quoted(f.director()) << ' ' << f.year() << ' ' << f.durationMin();
 }
 
 // Читаємо в локальні змінні, фільм змінюємо лише після успіху.

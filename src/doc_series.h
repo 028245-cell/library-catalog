@@ -22,3 +22,7 @@ public:
 private:
     int episodes_; // кількість епізодів, >= 1
 };
+
+// ЛР11: потокові оператори сезону, формат: "код" "назва" рік епізоди
+#include <iosfwd>
+std::ostream& operator<<(std::ostream& os, const DocSeries& s);

@@ -16,3 +16,13 @@ std::string DocSeries::describe() const {
     return title() + " (" + std::to_string(year()) + "), сезон, " +
            std::to_string(episodes_) + " еп.";
 }
+
+// ===== ЛР11: потокові оператори сезону =====
+#include <iomanip>
+#include <iostream>
+
+// Код, назва, рік і епізоди через пробіл, текст через std::quoted, без кінця рядка.
+std::ostream& operator<<(std::ostream& os, const DocSeries& s) {
+    return os << std::quoted(s.id()) << ' ' << std::quoted(s.title()) << ' ' << s.year() << ' '
+              << s.episodes();
+}
