@@ -22,8 +22,8 @@ public:
     const std::string& title() const { return title_; }
     int year() const { return year_; }
 
-    // Зміна назви з перевіркою: false і без змін, якщо назва погана.
-    bool setTitle(const std::string& title);
+    // Зміна назви з перевіркою: InvalidRecord і без змін, якщо назва погана.
+    void setTitle(const std::string& title);
 
     // Перевірка формату назви чи імені; об'єкт не потрібен.
     static bool isValidName(const std::string& name);

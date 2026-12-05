@@ -20,7 +20,7 @@
 // - explicit Film(title)  - відома лише назва, решта за замовчуванням;
 // - Film(title, director, year, durationMin, id) - повний, база - у списку ініціалізації;
 // - Film(const Film&)     - копія, теж пише рядок у журнал.
-// Некоректні аргументи - виняток, об'єкт не створюється.
+// Некоректні аргументи - виняток InvalidRecord, об'єкт не створюється.
 class Film final : public LibraryItem {
 public:
     // --- Конструктори й деструктор (ЛР3) ---
@@ -52,13 +52,13 @@ public:
     double dailyRent() const override { return 25.0; }           // фіксована ціна за добу
     Film* clone() const override { return new Film(*this); }     // коваріантний тип
 
-    // --- Зміна стану (setTitle() успадковано від LibraryItem): повертають
-    //     false і нічого не змінюють, якщо аргумент некоректний ---
-    bool setDirector(const std::string& director);
-    bool setDuration(int minutes);
-    bool addLicenses(int n); // докупити n > 0 ліцензій
-    bool issueLicense();     // видати одну ліцензію на перегляд
-    bool returnLicense();    // повернути одну видану ліцензію
+    // --- Зміна стану (setTitle() успадковано від LibraryItem): кидають
+    //     InvalidRecord і нічого не змінюють, якщо аргумент некоректний ---
+    void setDirector(const std::string& director);
+    void setDuration(int minutes);
+    void addLicenses(int n); // докупити n > 0 ліцензій
+    bool issueLicense();     // false, якщо вільних немає (звичайний стан)
+    bool returnLicense();    // false, якщо виданих немає
 
     // ЛР4: актори фільму
     void addActor(const std::string& name) { actors_.add(name); }

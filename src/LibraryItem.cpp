@@ -1,6 +1,6 @@
 #include "LibraryItem.h"
+#include "Errors.h"
 
-#include <stdexcept>
 #include <utility>
 
 namespace {
@@ -14,19 +14,18 @@ constexpr std::size_t kMaxNameLength = 100;
 LibraryItem::LibraryItem(std::string id, std::string title, int year)
     : id_{std::move(id)}, title_{std::move(title)}, year_{year} {
     if (!isValidName(title_)) {
-        throw std::invalid_argument("LibraryItem: invalid title");
+        throw InvalidRecord("назва", title_);
     }
     if (year_ < kMinYear || year_ > kMaxYear) {
-        throw std::out_of_range("LibraryItem: year out of range");
+        throw InvalidRecord("рік", std::to_string(year_));
     }
 }
 
-bool LibraryItem::setTitle(const std::string& title) {
+void LibraryItem::setTitle(const std::string& title) {
     if (!isValidName(title)) {
-        return false;
+        throw InvalidRecord("назва", title);
     }
     title_ = title;
-    return true;
 }
 
 bool LibraryItem::isValidName(const std::string& name) {

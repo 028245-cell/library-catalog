@@ -4,6 +4,7 @@
 #include <stdexcept>
 #include <string>
 
+#include "Errors.h"
 #include "film.h"
 #include "viewer.h"
 
@@ -44,25 +45,25 @@ TEST_CASE("повний конструктор зберігає всі знач�
     CHECK(f.durationMin() == 97);
 }
 
-TEST_CASE("погана назва чи режисер: виняток invalid_argument") {
-    CHECK_THROWS_AS(Film("", "", 2000, 90), std::invalid_argument);
-    CHECK_THROWS_AS(Film("   ", "", 2000, 90), std::invalid_argument);
+TEST_CASE("погана назва чи режисер: виняток InvalidRecord") {
+    CHECK_THROWS_AS(Film("", "", 2000, 90), InvalidRecord);
+    CHECK_THROWS_AS(Film("   ", "", 2000, 90), InvalidRecord);
     CHECK_THROWS_AS(Film(std::string(101, 'a'), "", 2000, 90),
-                    std::invalid_argument);
-    CHECK_THROWS_AS(Film("Назва", "   ", 2000, 90), std::invalid_argument);
-    CHECK_THROWS_AS(Film(std::string("")), std::invalid_argument);
+                    InvalidRecord);
+    CHECK_THROWS_AS(Film("Назва", "   ", 2000, 90), InvalidRecord);
+    CHECK_THROWS_AS(Film(std::string("")), InvalidRecord);
 }
 
-TEST_CASE("поганий рік чи тривалість: виняток out_of_range") {
-    CHECK_THROWS_AS(Film("Назва", "", 1887, 90), std::out_of_range);
-    CHECK_THROWS_AS(Film("Назва", "", 2027, 90), std::out_of_range);
-    CHECK_THROWS_AS(Film("Назва", "", 2000, 0), std::out_of_range);
-    CHECK_THROWS_AS(Film("Назва", "", 2000, 601), std::out_of_range);
+TEST_CASE("поганий рік чи тривалість: виняток InvalidRecord") {
+    CHECK_THROWS_AS(Film("Назва", "", 1887, 90), InvalidRecord);
+    CHECK_THROWS_AS(Film("Назва", "", 2027, 90), InvalidRecord);
+    CHECK_THROWS_AS(Film("Назва", "", 2000, 0), InvalidRecord);
+    CHECK_THROWS_AS(Film("Назва", "", 2000, 601), InvalidRecord);
 }
 
 TEST_CASE("невдалий конструктор не залишає живого об'єкта") {
     const int before = Film::liveCount();
-    CHECK_THROWS_AS(Film("", "", 2000, 90), std::invalid_argument);
+    CHECK_THROWS_AS(Film("", "", 2000, 90), InvalidRecord);
     CHECK(Film::liveCount() == before);
 }
 
@@ -80,9 +81,9 @@ TEST_CASE("копія коректна, лічильник парний") {
 
 TEST_CASE("сетери: прийняття коректної і відхилення поганої назви") {
     Film f = makeFilm();
-    CHECK(f.setTitle("Zemlia"));
+    CHECK_NOTHROW(f.setTitle("Zemlia"));
     CHECK(f.title() == "Zemlia");
-    CHECK_FALSE(f.setTitle("   "));
+    CHECK_THROWS_AS(f.setTitle("   "), InvalidRecord);
     CHECK(f.title() == "Zemlia");
     CHECK(FilmInspector::ok(f));
 }
@@ -90,11 +91,11 @@ TEST_CASE("сетери: прийняття коректної і відхиле
 TEST_CASE("межі тривалості й durationText()") {
     Film f = makeFilm();
     CHECK(f.durationText() == "1:37");
-    CHECK(f.setDuration(1));
-    CHECK(f.setDuration(600));
+    CHECK_NOTHROW(f.setDuration(1));
+    CHECK_NOTHROW(f.setDuration(600));
     CHECK(f.durationText() == "10:00");
-    CHECK_FALSE(f.setDuration(0));
-    CHECK_FALSE(f.setDuration(601));
+    CHECK_THROWS_AS(f.setDuration(0), InvalidRecord);
+    CHECK_THROWS_AS(f.setDuration(601), InvalidRecord);
     CHECK(f.durationMin() == 600);
 }
 
@@ -108,10 +109,10 @@ TEST_CASE("isValidName()") {
 
 TEST_CASE("ліцензії: додавання, видача, повернення") {
     Film f = makeFilm();
-    CHECK_FALSE(f.addLicenses(0));
-    CHECK_FALSE(f.addLicenses(-3));
+    CHECK_THROWS_AS(f.addLicenses(0), InvalidRecord);
+    CHECK_THROWS_AS(f.addLicenses(-3), InvalidRecord);
     CHECK_FALSE(f.issueLicense());
-    CHECK(f.addLicenses(1));
+    CHECK_NOTHROW(f.addLicenses(1));
     CHECK(f.issueLicense());
     CHECK_FALSE(f.isAvailable());
     CHECK_FALSE(f.issueLicense());
@@ -132,6 +133,6 @@ TEST_CASE("Viewer: усі конструктори дають коректний
     CHECK(v3.watched() == 0);
     v3.markWatched();
     CHECK(v3.watched() == 1);
-    CHECK_THROWS_AS(Viewer("", 1), std::invalid_argument);
-    CHECK_THROWS_AS(Viewer("Ivan", -1), std::out_of_range);
+    CHECK_THROWS_AS(Viewer("", 1), InvalidRecord);
+    CHECK_THROWS_AS(Viewer("Ivan", -1), InvalidRecord);
 }

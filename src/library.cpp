@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <iterator>
 #include <numeric>
+#include "Errors.h"
 #include "film.h"
 
 // Повертає вказівники (без володіння) на елементи заданого року.
@@ -172,4 +173,13 @@ void Library::rebuildIndex() {
     index_.clear();
     std::size_t pos = 0;
     for (const auto& item : items_) index_.emplace(item->id(), pos++);
+}
+
+// ===== ЛР10: винятки =====
+
+// Тут відсутність фільму - помилка, тому кидаємо FilmNotFound.
+const LibraryItem& Library::getById(const std::string& id) const {
+    const auto it = findByIdIndexed(id);
+    if (it == end()) throw FilmNotFound(id);
+    return **it;
 }

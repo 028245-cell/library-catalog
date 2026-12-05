@@ -45,6 +45,7 @@ public:
     // ЛР9 крок 3: пошук і перевірки через алгоритми
     using Pred = std::function<bool(const LibraryItem&)>;
     const_iterator findById(const std::string& id) const; // end(), якщо не знайдено
+    const LibraryItem& getById(const std::string& id) const; // ЛР10: FilmNotFound, якщо не знайдено
     bool anyOf(const Pred& pred) const;
     bool allOf(const Pred& pred) const;
 

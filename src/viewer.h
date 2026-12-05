@@ -1,6 +1,6 @@
 #pragma once
 
-#include <stdexcept>
+#include "Errors.h"
 #include <string>
 #include <utility>
 
@@ -18,10 +18,10 @@ public:
     Viewer(std::string name, int cardId)
         : name_(std::move(name)), cardId_(cardId) {
         if (name_.empty()) {
-            throw std::invalid_argument("Viewer: empty name");
+            throw InvalidRecord("глядач", name_);
         }
         if (cardId_ < 0) {
-            throw std::out_of_range("Viewer: negative card id");
+            throw InvalidRecord("абонемент", std::to_string(cardId_));
         }
     }
 

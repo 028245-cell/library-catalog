@@ -1,6 +1,6 @@
 #include "film.h"
+#include "Errors.h"
 #include <iostream>
-#include <stdexcept>
 #include <utility>
 
 namespace {
@@ -42,29 +42,26 @@ bool Film::checkInvariant() const {
            availableLicenses_ <= totalLicenses_;
 }
 
-bool Film::setDirector(const std::string& director) {
+void Film::setDirector(const std::string& director) {
     if (!isValidName(director)) {
-        return false;
+        throw InvalidRecord("режисер", director);
     }
     director_ = director;
-    return true;
 }
 
-bool Film::setDuration(int minutes) {
+void Film::setDuration(int minutes) {
     if (minutes < kMinDuration || minutes > kMaxDuration) {
-        return false;
+        throw InvalidRecord("тривалість", std::to_string(minutes));
     }
     durationMin_ = minutes;
-    return true;
 }
 
-bool Film::addLicenses(int n) {
+void Film::addLicenses(int n) {
     if (n <= 0) {
-        return false;
+        throw InvalidRecord("ліцензії", std::to_string(n));
     }
     totalLicenses_ += n;
     availableLicenses_ += n;
-    return true;
 }
 
 bool Film::issueLicense() {
@@ -109,10 +106,10 @@ Film::Film(std::string title, std::string director, int year, int durationMin,
       director_(std::move(director)),
       durationMin_(durationMin) {
     if (!director_.empty() && !isValidName(director_)) {
-        throw std::invalid_argument("Film: invalid director");
+        throw InvalidRecord("режисер", director_);
     }
     if (durationMin_ < kMinDuration || durationMin_ > kMaxDuration) {
-        throw std::out_of_range("Film: duration out of range");
+        throw InvalidRecord("тривалість", std::to_string(durationMin_));
     }
     ++gLive;
     // this->title(): параметр title ховає метод бази
