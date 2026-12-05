@@ -17,7 +17,7 @@ if(ENABLE_SANITIZERS)
 endif()
 
 # Клас Film окремою бібліотекою: її використовують усі програми
-add_library(film_lib src/film.cpp src/actor_list.cpp src/LibraryItem.cpp src/doc_series.cpp src/Catalog.h src/Errors.h src/InputUtils.cpp)
+add_library(film_lib src/film.cpp src/actor_list.cpp src/LibraryItem.cpp src/doc_series.cpp src/Catalog.h src/Errors.h src/InputUtils.cpp src/BinaryIO.h)
 target_include_directories(film_lib PUBLIC src)
 
 add_executable(catalog src/main.cpp src/Book.cpp)
@@ -116,3 +116,9 @@ add_test(NAME io_test COMMAND io_test)
 # ЛР11: меню зі стійким до хибного вводу введенням
 add_executable(lab11 src/lab11_main.cpp src/library.cpp)
 target_link_libraries(lab11 PRIVATE film_lib)
+
+# ЛР12: тести зберігання
+add_executable(storage_test tests/test_storage.cpp)
+target_include_directories(storage_test SYSTEM PRIVATE third_party)
+target_link_libraries(storage_test PRIVATE film_lib)
+add_test(NAME storage_test COMMAND storage_test)

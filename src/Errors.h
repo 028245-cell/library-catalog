@@ -39,6 +39,8 @@ public:
     StorageError(int line, const std::string& text)
         : LibraryError("пошкоджений файл каталогу, рядок " + std::to_string(line) + ": " + text),
           line_(line) {}
+    // ЛР12: пошкоджений двійковий файл, номера рядка немає
+    explicit StorageError(const std::string& text) : LibraryError(text), line_(0) {}
     int line() const noexcept { return line_; }
 
 private:
