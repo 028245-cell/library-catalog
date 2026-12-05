@@ -1,14 +1,19 @@
 #define DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN
 #include "doctest/doctest.h"
 
+#include <filesystem>
+#include <fstream>
 #include <memory>
 #include <sstream>
+#include <stdexcept>
 #include <string>
 
 #include "BinaryIO.h"
+#include "CatalogStorage.h"
 #include "Errors.h"
 #include "doc_series.h"
 #include "film.h"
+#include "library.h"
 
 TEST_CASE("примітиви: числа й рядок з кирилицею читаються назад") {
     std::stringstream ss;
@@ -72,4 +77,52 @@ TEST_CASE("круговий тест: документальний серіал"
 
 TEST_CASE("фабрика: невідомий тег дає StorageError") {
     CHECK_THROWS_AS(makeItem(99), StorageError);
+}
+
+// Шлях у тимчасовій теці системи
+static std::string tempPath(const std::string& name) {
+    return (std::filesystem::temp_directory_path() / name).string();
+}
+
+// Увесь файл як рядок байтів
+static std::string readFile(const std::string& path) {
+    std::ifstream in(path, std::ios::binary);
+    std::ostringstream ss;
+    ss << in.rdbuf();
+    return ss.str();
+}
+
+static Library threeFilms() {
+    Library lib;
+    lib.add(std::make_unique<Film>("Земля", "Олександр Довженко", 1930, 75, "F-001"));
+    lib.add(std::make_unique<Film>("Атлантида", "Валентин Васянович", 2019, 106, "F-003"));
+    lib.add(std::make_unique<Film>("Памфір", "Дмитро Сухолиткий-Собчук", 2022, 102, "F-008"));
+    return lib;
+}
+
+// Запис для тесту атомарності: serialize завжди кидає
+class Failing final : public LibraryItem {
+public:
+    Failing() : LibraryItem{"X-003", "Збій", 2026} {}
+    std::string describe() const override { return "збій"; }
+    int viewingMinutes() const override { return 1; }
+    double dailyRent() const override { return 1.0; }
+    Failing* clone() const override { return new Failing(*this); }
+    void serialize(std::ostream&) const override { throw std::runtime_error("збій запису"); }
+    void deserialize(std::istream&) override {}
+    std::uint16_t typeTag() const override { return 0; }
+};
+
+TEST_CASE("атомарність: виняток із serialize третього елемента лишає старий файл") {
+    const std::string path = tempPath("lr12_atomic.dat");
+    const CatalogStorage storage;
+    storage.save(threeFilms(), path);
+    const std::string before = readFile(path);
+    Library broken;
+    broken.add(std::make_unique<Film>("Кіборги", "Ахтем Сеітаблаєв", 2017, 113, "F-005"));
+    broken.add(std::make_unique<Film>("Відблиск", "Валентин Васянович", 2021, 125, "F-006"));
+    broken.add(std::make_unique<Failing>());
+    CHECK_THROWS_AS(storage.save(broken, path), StorageError);
+    CHECK(readFile(path) == before);
+    CHECK_FALSE(std::filesystem::exists(path + ".tmp"));
 }

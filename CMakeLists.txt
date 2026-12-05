@@ -118,7 +118,7 @@ add_executable(lab11 src/lab11_main.cpp src/library.cpp)
 target_link_libraries(lab11 PRIVATE film_lib)
 
 # ЛР12: тести зберігання
-add_executable(storage_test tests/test_storage.cpp)
+add_executable(storage_test tests/test_storage.cpp src/CatalogStorage.cpp src/library.cpp)
 target_include_directories(storage_test SYSTEM PRIVATE third_party)
 target_link_libraries(storage_test PRIVATE film_lib)
 add_test(NAME storage_test COMMAND storage_test)
