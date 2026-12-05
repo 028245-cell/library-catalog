@@ -1,3 +1,4 @@
+#include <chrono>
 #include <iostream>
 #include <memory>
 #include <string>
@@ -54,4 +55,29 @@ int main() {
     auto after2015 = [](const LibraryItem& i) { return i.year() > 2015; };
     std::cout << "Після 2015 року (" << lib.countIf(after2015) << "):\n";
     printList(lib.select(after2015));
+
+    // Крок 5: індекс на std::map і групування за режисером
+    std::cout << "\nF-005 через find_if: " << (*lib.findById("F-005"))->title()
+              << ", через індекс: " << (*lib.findByIdIndexed("F-005"))->title() << '\n';
+    std::cout << "Групування за режисером:\n";
+    for (const auto& [director, films] : lib.groupByDirector()) {
+        std::cout << "  " << director << ": " << films.size() << '\n';
+    }
+
+    // час двох варіантів пошуку на 100000 записів
+    Library big;
+    for (int i = 0; i < 100000; ++i) {
+        big.add(std::make_unique<DocSeries>("D-" + std::to_string(i), "Сезон", 2020, 1));
+    }
+    using Clock = std::chrono::steady_clock;
+    using Micro = std::chrono::microseconds;
+    const auto t0 = Clock::now();
+    const auto linear = big.findById("D-99999");
+    const auto t1 = Clock::now();
+    const auto indexed = big.findByIdIndexed("D-99999");
+    const auto t2 = Clock::now();
+    std::cout << "100000 записів, D-99999: find_if "
+              << std::chrono::duration_cast<Micro>(t1 - t0).count() << " мкс, index_.find "
+              << std::chrono::duration_cast<Micro>(t2 - t1).count() << " мкс, "
+              << (linear == indexed ? "той самий елемент" : "різні елементи") << '\n';
 }

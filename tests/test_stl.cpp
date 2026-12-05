@@ -78,3 +78,20 @@ TEST_CASE("вибірка фільмів після 2015 року") {
     CHECK(found[4]->title() == "Памфір");
     CHECK(lib.countIf(after2015) == 5);
 }
+
+TEST_CASE("пошук через індекс дає той самий результат, що й лінійний") {
+    const Library lib = eightFilms();
+    CHECK(lib.findByIdIndexed("F-005") == lib.findById("F-005"));
+    CHECK((*lib.findByIdIndexed("F-005"))->title() == "Кіборги");
+    CHECK(lib.findByIdIndexed("F-999") == lib.end());
+}
+
+TEST_CASE("групування за режисером в алфавітному порядку") {
+    const Library lib = eightFilms();
+    const auto groups = lib.groupByDirector();
+    REQUIRE(groups.size() == 6);
+    CHECK(groups.begin()->first == "Антоніо Лукіч");
+    CHECK(groups.rbegin()->first == "Сергій Параджанов");
+    REQUIRE(groups.at("Олександр Довженко").size() == 2);
+    CHECK(groups.at("Олександр Довженко")[0]->title() == "Земля");
+}

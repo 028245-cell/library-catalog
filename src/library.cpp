@@ -120,3 +120,27 @@ std::vector<const LibraryItem*> Library::select(const Pred& pred) const {
 std::size_t Library::countIf(const Pred& pred) const {
     return std::count_if(items_.begin(), items_.end(), [&pred](const auto& item) { return pred(*item); });
 }
+
+// ===== ЛР9 крок 5: індекс і групування =====
+
+// emplace не перезаписує наявний id: індекс, як і find_if, указує на перший такий елемент.
+void Library::add(std::unique_ptr<LibraryItem> item) {
+    index_.emplace(item->id(), items_.size());
+    items_.push_back(std::move(item));
+}
+
+Library::const_iterator Library::findByIdIndexed(const std::string& id) const {
+    const auto it = index_.find(id);
+    if (it == index_.end()) return items_.end();
+    return items_.begin() + it->second;
+}
+
+// Ключі мапи впорядковані, тому режисери йдуть за алфавітом без сортування.
+std::map<std::string, std::vector<const Film*>> Library::groupByDirector() const {
+    std::map<std::string, std::vector<const Film*>> groups;
+    for (const auto& item : items_) {
+        // режисер є лише у фільмів, інші носії в групування не потрапляють
+        if (const auto* film = dynamic_cast<const Film*>(item.get())) groups[film->director()].push_back(film);
+    }
+    return groups;
+}

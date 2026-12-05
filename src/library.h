@@ -1,12 +1,15 @@
 #pragma once
 #include <cstddef>
 #include <functional>
+#include <map>
 #include <memory>
 #include <string>
 #include <utility>
 #include <vector>
 
 #include "LibraryItem.h"
+
+class Film; // для групування за режисером
 
 // ЛР9 крок 4: критерії сортування (режисер є лише у Film)
 bool yearLess(const LibraryItem& a, const LibraryItem& b);
@@ -17,9 +20,9 @@ bool directorLess(const LibraryItem& a, const LibraryItem& b);
 // Каталог володіє елементами через std::unique_ptr на базу.
 class Library {
 public:
-    void add(std::unique_ptr<LibraryItem> item) { items_.push_back(std::move(item)); }
+    void add(std::unique_ptr<LibraryItem> item); // ЛР9: оновлює й індекс
     std::size_t size() const { return items_.size(); }
-    void clear() { items_.clear(); } // ЛР7 крок 8: знищує всі елементи
+    void clear() { items_.clear(); index_.clear(); } // ЛР7 крок 8: знищує всі елементи
     const LibraryItem& at(std::size_t i) const { return *items_.at(i); }
 
     // Вибірка за роком через спільний інтерфейс бази.
@@ -52,7 +55,12 @@ public:
     std::vector<const LibraryItem*> select(const Pred& pred) const;
     std::size_t countIf(const Pred& pred) const;
 
+    // ЛР9 крок 5: індекс за id на std::map і групування за режисером
+    const_iterator findByIdIndexed(const std::string& id) const; // end(), якщо не знайдено
+    std::map<std::string, std::vector<const Film*>> groupByDirector() const;
+
 private:
     std::vector<const LibraryItem*> pointers() const; // вказівники на всі елементи
     std::vector<std::unique_ptr<LibraryItem>> items_;
+    std::map<std::string, std::size_t> index_; // id -> позиція в items_
 };
