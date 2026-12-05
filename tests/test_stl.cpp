@@ -95,3 +95,24 @@ TEST_CASE("групування за режисером в алфавітном�
     REQUIRE(groups.at("Олександр Довженко").size() == 2);
     CHECK(groups.at("Олександр Довженко")[0]->title() == "Земля");
 }
+
+TEST_CASE("сумарна тривалість через accumulate і описи через transform") {
+    const Library lib = eightFilms();
+    CHECK(lib.totalMinutes() == 792);
+    const auto texts = lib.descriptions();
+    REQUIRE(texts.size() == 8);
+    CHECK(texts[0] == "Земля (1930), реж. Олександр Довженко");
+}
+
+TEST_CASE("remove-erase змінює розмір каталогу") {
+    Library lib;
+    lib.add(std::make_unique<Film>("Памфір", "Дмитро Сухолиткий-Собчук", 2022, 102, "F-008"));
+    lib.add(std::make_unique<Film>("Атлантида", "Валентин Васянович", 2019, 106, "F-003"));
+    lib.add(std::make_unique<Film>("Тіні забутих предків", "Сергій Параджанов", 1965, 97, "F-002"));
+    lib.add(std::make_unique<Film>("Земля", "Олександр Довженко", 1930, 75, "F-001"));
+    REQUIRE(lib.size() == 4);
+    CHECK(lib.removeOlderThan(1970) == 2);
+    CHECK(lib.size() == 2);
+    CHECK(lib.findByIdIndexed("F-001") == lib.end());
+    CHECK(lib.findByIdIndexed("F-003") == lib.findById("F-003"));
+}

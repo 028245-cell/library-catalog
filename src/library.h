@@ -59,8 +59,14 @@ public:
     const_iterator findByIdIndexed(const std::string& id) const; // end(), якщо не знайдено
     std::map<std::string, std::vector<const Film*>> groupByDirector() const;
 
+    // ЛР9 крок 6: згортка, описи й видалення за умовою
+    int totalMinutes() const; // сумарна тривалість колекції, хв
+    std::vector<std::string> descriptions() const;
+    std::size_t removeOlderThan(int year); // списує записи, старші за year; повертає кількість
+
 private:
     std::vector<const LibraryItem*> pointers() const; // вказівники на всі елементи
+    void rebuildIndex(); // після видалення позиції зсуваються
     std::vector<std::unique_ptr<LibraryItem>> items_;
     std::map<std::string, std::size_t> index_; // id -> позиція в items_
 };

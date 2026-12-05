@@ -80,4 +80,15 @@ int main() {
               << std::chrono::duration_cast<Micro>(t1 - t0).count() << " мкс, index_.find "
               << std::chrono::duration_cast<Micro>(t2 - t1).count() << " мкс, "
               << (linear == indexed ? "той самий елемент" : "різні елементи") << '\n';
+
+    // Крок 6: згортка accumulate, описи transform, списання remove-erase
+    std::cout << "\nСумарна тривалість: " << lib.totalMinutes() << " хв\n";
+    std::cout << "Описи:\n";
+    for (const auto& text : lib.descriptions()) std::cout << "  " << text << '\n';
+    const std::size_t before = lib.size();
+    const std::size_t removed = lib.removeOlderThan(1960);
+    std::cout << "Списано фільмів до 1960 року: " << removed << ", розмір " << before << " -> "
+              << lib.size() << '\n';
+    std::cout << "F-001 після списання: "
+              << (lib.findByIdIndexed("F-001") != lib.end() ? "є" : "немає") << '\n';
 }

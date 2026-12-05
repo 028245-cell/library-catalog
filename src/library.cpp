@@ -1,6 +1,7 @@
 #include "library.h"
 #include <algorithm>
 #include <iterator>
+#include <numeric>
 #include "film.h"
 
 // Повертає вказівники (без володіння) на елементи заданого року.
@@ -23,11 +24,8 @@ void Library::printCatalog() const {
 
 // Сума вартості оренди всіх елементів за добу.
 double Library::totalDailyRent() const {
-    double sum = 0.0;
-    for (const auto& item : items_) {
-        sum += item->dailyRent(); // динамічний виклик
-    }
-    return sum;
+    return std::accumulate(items_.begin(), items_.end(), 0.0,
+                           [](double sum, const auto& item) { return sum + item->dailyRent(); });
 }
 
 // Елемент із найбільшою тривалістю перегляду.
@@ -41,10 +39,10 @@ const LibraryItem* Library::longestViewing() const {
 // Описи елементів, для яких предикат повертає true.
 std::vector<std::string> Library::filter(
     const std::function<bool(const LibraryItem&)>& pred) const {
+    const auto found = select(pred);
     std::vector<std::string> result;
-    for (const auto& item : items_) {
-        if (pred(*item)) result.push_back(item->describe());
-    }
+    std::transform(found.begin(), found.end(), std::back_inserter(result),
+                   [](const LibraryItem* item) { return item->describe(); });
     return result;
 }
 
@@ -143,4 +141,35 @@ std::map<std::string, std::vector<const Film*>> Library::groupByDirector() const
         if (const auto* film = dynamic_cast<const Film*>(item.get())) groups[film->director()].push_back(film);
     }
     return groups;
+}
+
+// ===== ЛР9 крок 6: згортка, описи, видалення =====
+
+int Library::totalMinutes() const {
+    return std::accumulate(items_.begin(), items_.end(), 0,
+                           [](int sum, const auto& item) { return sum + item->viewingMinutes(); });
+}
+
+std::vector<std::string> Library::descriptions() const {
+    std::vector<std::string> result;
+    result.reserve(items_.size());
+    std::transform(items_.begin(), items_.end(), std::back_inserter(result),
+                   [](const auto& item) { return item->describe(); });
+    return result;
+}
+
+// Ідіома remove-erase: remove_if лише зсуває потрібні елементи на початок, розмір змінює erase.
+std::size_t Library::removeOlderThan(int year) {
+    const std::size_t before = items_.size();
+    const auto newEnd = std::remove_if(items_.begin(), items_.end(),
+                                       [year](const auto& item) { return item->year() < year; });
+    items_.erase(newEnd, items_.end());
+    rebuildIndex();
+    return before - items_.size();
+}
+
+void Library::rebuildIndex() {
+    index_.clear();
+    std::size_t pos = 0;
+    for (const auto& item : items_) index_.emplace(item->id(), pos++);
 }
