@@ -4,3 +4,5 @@ build/
 build-asan/
 build-debug/
 catalog.txt
+catalog.dat
+catalog.dat.tmp

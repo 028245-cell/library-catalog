@@ -122,3 +122,7 @@ add_executable(storage_test tests/test_storage.cpp)
 target_include_directories(storage_test SYSTEM PRIVATE third_party)
 target_link_libraries(storage_test PRIVATE film_lib)
 add_test(NAME storage_test COMMAND storage_test)
+
+# ЛР12: збереження й відновлення каталогу
+add_executable(lab12 src/lab12_main.cpp src/CatalogStorage.cpp src/library.cpp)
+target_link_libraries(lab12 PRIVATE film_lib)
