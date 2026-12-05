@@ -116,3 +116,28 @@ TEST_CASE("remove-erase змінює розмір каталогу") {
     CHECK(lib.findByIdIndexed("F-001") == lib.end());
     CHECK(lib.findByIdIndexed("F-003") == lib.findById("F-003"));
 }
+
+TEST_CASE("порожній каталог: пошук, вибірка, згортка, сортування, групування") {
+    Library lib;
+    const auto all = [](const LibraryItem&) { return true; };
+    CHECK(lib.findById("F-001") == lib.end());
+    CHECK(lib.findByIdIndexed("F-001") == lib.end());
+    CHECK(lib.select(all).empty());
+    CHECK(lib.countIf(all) == 0);
+    CHECK(lib.totalMinutes() == 0);
+    CHECK(lib.totalDailyRent() == doctest::Approx(0.0));
+    CHECK(lib.longestViewing() == nullptr);
+    CHECK(lib.sorted().empty());
+    CHECK(lib.groupByDirector().empty());
+    CHECK_FALSE(lib.anyOf(all));
+    CHECK(lib.allOf([](const LibraryItem&) { return false; })); // all_of на порожньому діапазоні - true
+    CHECK(lib.removeOlderThan(2000) == 0);
+}
+
+TEST_CASE("серіал не потрапляє в групування, але входить у сумарну тривалість") {
+    Library lib;
+    lib.add(std::make_unique<Film>("Земля", "Олександр Довженко", 1930, 75, "F-001"));
+    lib.add(std::make_unique<DocSeries>("D-001", "Таємниці Карпат", 2021, 6));
+    CHECK(lib.groupByDirector().size() == 1);
+    CHECK(lib.totalMinutes() == 75 + 270);
+}

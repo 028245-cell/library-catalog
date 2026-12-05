@@ -2,4 +2,5 @@ build/
 *.o
 *.exe
 build-asan/
+build-debug/
 catalog.txt
