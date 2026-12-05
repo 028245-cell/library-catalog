@@ -26,3 +26,21 @@ std::ostream& operator<<(std::ostream& os, const DocSeries& s) {
     return os << std::quoted(s.id()) << ' ' << std::quoted(s.title()) << ' ' << s.year() << ' '
               << s.episodes();
 }
+
+namespace {
+constexpr int kMinYear = 1888; // межі року, як у LibraryItem
+constexpr int kMaxYear = 2026;
+} // namespace
+
+// Читаємо в локальні змінні, сезон змінюємо лише після всіх перевірок.
+std::istream& operator>>(std::istream& is, DocSeries& s) {
+    std::string id, title;
+    int year = 0, episodes = 0;
+    if (is >> std::quoted(id) >> std::quoted(title) >> year >> episodes && !id.empty() &&
+        LibraryItem::isValidName(title) && year >= kMinYear && year <= kMaxYear && episodes >= 1) {
+        s = DocSeries{id, title, year, episodes}; // точка коміту
+        return is;
+    }
+    is.setstate(std::ios::failbit); // відмова, сезон не змінено
+    return is;
+}

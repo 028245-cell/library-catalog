@@ -26,3 +26,4 @@ private:
 // ЛР11: потокові оператори сезону, формат: "код" "назва" рік епізоди
 #include <iosfwd>
 std::ostream& operator<<(std::ostream& os, const DocSeries& s);
+std::istream& operator>>(std::istream& is, DocSeries& s);

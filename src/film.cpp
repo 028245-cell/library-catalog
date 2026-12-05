@@ -144,19 +144,31 @@ std::ostream& operator<<(std::ostream& os, const Film& f) {
               << std::quoted(f.director()) << ' ' << f.year() << ' ' << f.durationMin();
 }
 
-// Читаємо в локальні змінні, фільм змінюємо лише після успіху.
+namespace {
+// Семантична перевірка полів фільму: порожній рядок, якщо все гаразд, інакше причина.
+std::string fieldError(const std::string& id, const std::string& title,
+                       const std::string& director, int year, int minutes) {
+    if (id.empty()) return "порожній код";
+    if (!LibraryItem::isValidName(title)) return "некоректна назва";
+    if (!director.empty() && !LibraryItem::isValidName(director)) return "некоректний режисер";
+    if (year < kMinYear || year > kMaxYear) return "рік поза межами: " + std::to_string(year);
+    if (minutes < kMinDuration || minutes > kMaxDuration)
+        return "тривалість поза межами: " + std::to_string(minutes);
+    return "";
+}
+} // namespace
+
+// ЛР11: читаємо ті самі поля в тому самому порядку, що й operator<<, у локальні
+// змінні. Фільм змінюється лише в точці коміту, після всіх перевірок.
 std::istream& operator>>(std::istream& is, Film& f) {
-    std::string title, director;
+    std::string id, title, director;
     int year = 0, minutes = 0;
-    if (is >> std::quoted(title) >> std::quoted(director) >> year >> minutes) {
-        try {
-            f = Film{title, director, year, minutes};
-        } catch (const std::exception&) {
-            is.setstate(std::ios::failbit); // значення поза межами
-        }
-    } else {
-        is.setstate(std::ios::failbit); // формат порушено, фільм не змінено
+    if (is >> std::quoted(id) >> std::quoted(title) >> std::quoted(director) >> year >> minutes &&
+        fieldError(id, title, director, year, minutes).empty()) {
+        f = Film{title, director, year, minutes, id}; // точка коміту
+        return is;
     }
+    is.setstate(std::ios::failbit); // відмова синтаксична чи семантична, фільм не змінено
     return is;
 }
 
