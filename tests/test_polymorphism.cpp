@@ -19,6 +19,9 @@ public:
     int viewingMinutes() const override { return 2; }
     double dailyRent() const override { return 1.0; }
     Trailer* clone() const override { return new Trailer(*this); }
+    void serialize(std::ostream&) const override {}
+    void deserialize(std::istream&) override {}
+    std::uint16_t typeTag() const override { return 0; }
 };
 
 TEST_CASE("виклик через unique_ptr<LibraryItem> повертає значення нащадка") {

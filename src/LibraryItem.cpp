@@ -50,3 +50,15 @@ void printCard(const LibraryItem& item) {
 std::string LibraryItem::describe(int width) const {
     return std::string(width > 0 ? width : 0, '-') + '\n' + describe();
 }
+
+// ===== ЛР12: фабрика за тегом типу =====
+#include "doc_series.h"
+#include "film.h"
+
+std::unique_ptr<LibraryItem> makeItem(std::uint16_t tag) {
+    switch (tag) {
+    case kFilmTag: return std::make_unique<Film>();
+    case kDocSeriesTag: return std::make_unique<DocSeries>("D-000", "Без назви", kMinYear, 1);
+    }
+    throw StorageError("невідомий тег типу: " + std::to_string(tag));
+}

@@ -111,6 +111,9 @@ public:
     int viewingMinutes() const override { return 1; }
     double dailyRent() const override { return 1.0; }
     Dummy* clone() const override { return new Dummy(*this); }
+    void serialize(std::ostream&) const override {}
+    void deserialize(std::istream&) override {}
+    std::uint16_t typeTag() const override { return 0; }
 };
 
 TEST_CASE("кидаючий конструктор копіювання посеред importBatch не дає витоку") {

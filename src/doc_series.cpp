@@ -44,3 +44,24 @@ std::istream& operator>>(std::istream& is, DocSeries& s) {
     is.setstate(std::ios::failbit); // відмова, сезон не змінено
     return is;
 }
+
+// ===== ЛР12: двійкове збереження =====
+#include "BinaryIO.h"
+
+// Тег і поля в порядку docs/format.md
+void DocSeries::serialize(std::ostream& os) const {
+    writeU16(os, typeTag());
+    writeString(os, id());
+    writeString(os, title());
+    writeU16(os, static_cast<std::uint16_t>(year()));
+    writeU32(os, static_cast<std::uint32_t>(episodes_));
+}
+
+// Тег уже прочитала фабрика; перевіряє конструктор, сезон змінюється в кінці.
+void DocSeries::deserialize(std::istream& is) {
+    const std::string id = readString(is);
+    const std::string title = readString(is);
+    const int year = readU16(is);
+    const int episodes = static_cast<int>(readU32(is));
+    *this = DocSeries{id, title, year, episodes}; // точка коміту
+}

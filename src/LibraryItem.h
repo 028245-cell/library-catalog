@@ -1,5 +1,8 @@
 #pragma once
 
+#include <cstdint>
+#include <iosfwd>
+#include <memory>
 #include <string>
 
 // Носій фільмотеки - абстрактний базовий клас (ЛР7).
@@ -16,6 +19,11 @@ public:
     virtual int viewingMinutes() const = 0;   // тривалість перегляду, хв
     virtual double dailyRent() const = 0;     // вартість оренди на добу, грн
     virtual LibraryItem* clone() const = 0;   // копія того самого типу
+
+    // ЛР12: двійкове збереження, порядок полів - docs/format.md
+    virtual void serialize(std::ostream& os) const = 0; // тег і поля
+    virtual void deserialize(std::istream& is) = 0;     // поля без тегу
+    virtual std::uint16_t typeTag() const = 0;          // тег типу у файлі
 
     // Константні геттери спільних полів.
     const std::string& id() const noexcept { return id_; }
@@ -43,3 +51,11 @@ private:
 
 // ЛР6 крок 3: картка одиниці фонду - лише спільні поля бази.
 void printCard(const LibraryItem& item);
+
+// ЛР12: теги типів у файлі каталогу
+constexpr std::uint16_t kFilmTag = 1;
+constexpr std::uint16_t kDocSeriesTag = 2;
+
+// Фабрика: заготовка потрібного класу, поля потім читає deserialize.
+// Невідомий тег - StorageError.
+std::unique_ptr<LibraryItem> makeItem(std::uint16_t tag);

@@ -123,7 +123,8 @@ Film::Film(const Film& other)
       durationMin_(other.durationMin_),
       totalLicenses_(other.totalLicenses_),
       availableLicenses_(other.availableLicenses_),
-      actors_(other.actors_) {
+      actors_(other.actors_),
+      medium_(other.medium_) {
     ++gLive;
     std::clog << "copy " << title() << " live=" << gLive << '\n';
 }
@@ -213,4 +214,39 @@ bool parseRecord(const std::string& line, Film& out, std::string& reason) {
     }
     out = Film{title, director, year, minutes, id}; // точка коміту
     return true;
+}
+
+// ===== ЛР12: носій і двійкове збереження =====
+#include "BinaryIO.h"
+
+void Film::setMedium(const std::string& medium) {
+    if (!isValidName(medium)) {
+        throw InvalidRecord("носій", medium);
+    }
+    medium_ = medium;
+}
+
+// Тег і поля в порядку docs/format.md
+void Film::serialize(std::ostream& os) const {
+    writeU16(os, typeTag());
+    writeString(os, id());
+    writeString(os, title());
+    writeString(os, director_);
+    writeU16(os, static_cast<std::uint16_t>(year()));
+    writeU16(os, static_cast<std::uint16_t>(durationMin_));
+    writeString(os, medium_);
+}
+
+// Тег уже прочитала фабрика. Поля читаються в тому самому порядку в локальні
+// змінні, далі конструктор перевіряє їх так само, як для фільму з коду.
+void Film::deserialize(std::istream& is) {
+    const std::string id = readString(is);
+    const std::string title = readString(is);
+    const std::string director = readString(is);
+    const int year = readU16(is);
+    const int minutes = readU16(is);
+    const std::string medium = readString(is);
+    Film film{title, director, year, minutes, id};
+    film.setMedium(medium);
+    *this = film; // точка коміту
 }

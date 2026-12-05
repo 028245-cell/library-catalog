@@ -38,6 +38,7 @@ public:
     // --- Читання стану (id(), title(), year() успадковано від LibraryItem)
     const std::string& director() const noexcept { return director_; }
     int durationMin() const noexcept { return durationMin_; }
+    const std::string& medium() const noexcept { return medium_; } // ЛР12: носій
     int totalLicenses() const noexcept { return totalLicenses_; }
     int availableLicenses() const noexcept { return availableLicenses_; }
 
@@ -51,11 +52,16 @@ public:
     int viewingMinutes() const override { return durationMin(); } // тривалість фільму
     double dailyRent() const override { return 25.0; }           // фіксована ціна за добу
     Film* clone() const override { return new Film(*this); }     // коваріантний тип
+    // ЛР12: двійкове збереження, порядок полів - docs/format.md
+    void serialize(std::ostream& os) const override;
+    void deserialize(std::istream& is) override;
+    std::uint16_t typeTag() const override { return kFilmTag; }
 
     // --- Зміна стану (setTitle() успадковано від LibraryItem): кидають
     //     InvalidRecord і нічого не змінюють, якщо аргумент некоректний ---
     void setDirector(const std::string& director);
     void setDuration(int minutes);
+    void setMedium(const std::string& medium); // ЛР12
     void addLicenses(int n); // докупити n > 0 ліцензій
     bool issueLicense();     // false, якщо вільних немає (звичайний стан)
     bool returnLicense();    // false, якщо виданих немає
@@ -77,6 +83,7 @@ private:
     int totalLicenses_ = 0;
     int availableLicenses_ = 0;
     ActorList actors_; // ЛР4: власник масиву імен акторів
+    std::string medium_ = "DVD"; // ЛР12: носій (DVD, Blu-ray, цифровий)
 };
 
 // ===== ЛР5: порівняння фільмів =====

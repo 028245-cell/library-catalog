@@ -1,11 +1,14 @@
 #define DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN
 #include "doctest/doctest.h"
 
+#include <memory>
 #include <sstream>
 #include <string>
 
 #include "BinaryIO.h"
 #include "Errors.h"
+#include "doc_series.h"
+#include "film.h"
 
 TEST_CASE("примітиви: числа й рядок з кирилицею читаються назад") {
     std::stringstream ss;
@@ -33,4 +36,40 @@ TEST_CASE("примітиви: довжина рядка більша за за�
     writeU32(ss, 1000); // заявлено 1000 байтів
     ss << "Земля";      // а є лише 10
     CHECK_THROWS_AS(readString(ss), StorageError);
+}
+
+// Запис у рядковий потік і читання назад через фабрику, як у файлі
+static std::unique_ptr<LibraryItem> roundTrip(const LibraryItem& item) {
+    std::stringstream ss;
+    item.serialize(ss);
+    auto restored = makeItem(readU16(ss));
+    restored->deserialize(ss);
+    return restored;
+}
+
+TEST_CASE("круговий тест: фільм") {
+    Film original("Тіні забутих предків", "Сергій Параджанов", 1965, 97, "F-002");
+    original.setMedium("Blu-ray");
+    const auto restored = roundTrip(original);
+    const auto& film = dynamic_cast<const Film&>(*restored);
+    CHECK(film.id() == original.id());
+    CHECK(film.title() == original.title());
+    CHECK(film.director() == original.director());
+    CHECK(film.year() == original.year());
+    CHECK(film.durationMin() == original.durationMin());
+    CHECK(film.medium() == original.medium());
+}
+
+TEST_CASE("круговий тест: документальний серіал") {
+    const DocSeries original("D-001", "Таємниці Карпат", 2021, 6);
+    const auto restored = roundTrip(original);
+    const auto& series = dynamic_cast<const DocSeries&>(*restored);
+    CHECK(series.id() == original.id());
+    CHECK(series.title() == original.title());
+    CHECK(series.year() == original.year());
+    CHECK(series.episodes() == original.episodes());
+}
+
+TEST_CASE("фабрика: невідомий тег дає StorageError") {
+    CHECK_THROWS_AS(makeItem(99), StorageError);
 }
