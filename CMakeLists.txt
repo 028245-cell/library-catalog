@@ -112,3 +112,7 @@ add_executable(io_test tests/test_io.cpp)
 target_include_directories(io_test SYSTEM PRIVATE third_party)
 target_link_libraries(io_test PRIVATE film_lib)
 add_test(NAME io_test COMMAND io_test)
+
+# ЛР11: меню зі стійким до хибного вводу введенням
+add_executable(lab11 src/lab11_main.cpp src/library.cpp)
+target_link_libraries(lab11 PRIVATE film_lib)
