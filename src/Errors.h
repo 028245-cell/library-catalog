@@ -55,3 +55,9 @@ public:
 private:
     std::string id_;
 };
+
+// ЛР11: вхідний потік закрито (Ctrl+D або кінець файлу), повторювати запит безглуздо
+class InputClosed : public LibraryError {
+public:
+    InputClosed() : LibraryError("вхідний потік закрито") {}
+};
