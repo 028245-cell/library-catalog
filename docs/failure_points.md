@@ -1,18 +1,19 @@
 # ЛР10: місця відмови
 
-Операція - причина відмови. Зараз: як відмова обробляється в гілці lab09-stl.
+Операція - причина відмови. Було: як оброблялось у lab09-stl. Тепер: виняток і гарантія безпеки.
 
-1. Library::findById(id), findByIdIndexed(id) - немає фільму із заданим кодом. Зараз: повертається end().
-2. lab09: (*lib.findById("F-005"))->title() - результат пошуку розіменовується без перевірки. Зараз: ігнорується, для відсутнього коду невизначена поведінка.
-3. Library::add(item) - код уже є в каталозі. Зараз: ігнорується, дублікат додається, індекс указує на перший.
-4. Library::at(i), Catalog<T>::at(i), ActorList::at(i) - вихід за межі індексу. Зараз: std::out_of_range.
-5. LibraryItem(id, title, year) - погана назва чи рік поза [1888, 2026]. Зараз: std::invalid_argument або std::out_of_range без значення поля.
-6. Film(title, director, year, durationMin, id) - поганий режисер чи тривалість поза [1, 600]. Зараз: std::invalid_argument або std::out_of_range без значення поля.
-7. DocSeries(id, title, year, episodes) - епізодів менше 1. Зараз: std::out_of_range.
-8. Viewer(name, cardId) - порожнє ім'я чи від'ємний номер абонемента. Зараз: std::invalid_argument або std::out_of_range.
-9. LibraryItem::setTitle, Film::setDirector, Film::setDuration - некоректне значення поля. Зараз: повертається false.
-10. Film::addLicenses(n) - n <= 0. Зараз: повертається false.
-11. Film::issueLicense(), returnLicense() - немає вільної чи виданої ліцензії. Зараз: повертається false.
-12. operator>>(istream&, Film&) - порушений формат рядка, рядок не перетворюється на число. Зараз: failbit у потоці, причина губиться.
-13. lab05: std::ifstream in("catalog.txt") - файл не відкрився. Зараз: ігнорується, цикл читання нічого не читає.
-14. Library::longestViewing() - порожній каталог. Зараз: повертається nullptr.
+1. Library::findById(id), findByIdIndexed(id) - немає фільму із заданим кодом. Було: end(). Тепер: так само end() без винятку, бо порожній пошук - нормальний результат; сильна гарантія.
+2. Library::getById(id) - немає фільму із заданим кодом (раніше результат findById розіменовували без перевірки). Тепер: FilmNotFound; сильна гарантія.
+3. Library::add(item) - код уже є в каталозі. Було і тепер: дублікат додається, індекс указує на перший (на цьому стоять тести ЛР6-ЛР7); базова гарантія.
+4. Library::at(i), Catalog<T>::at(i), ActorList::at(i) - вихід за межі індексу. Було і тепер: std::out_of_range, бо це помилка програміста, а не каталогу; сильна гарантія.
+5. LibraryItem(id, title, year) - погана назва чи рік поза [1888, 2026]. Тепер: InvalidRecord з назвою поля і значенням; об'єкт не створюється.
+6. Film(title, director, year, durationMin, id) - поганий режисер чи тривалість поза [1, 600]. Тепер: InvalidRecord; об'єкт не створюється.
+7. DocSeries(id, title, year, episodes) - епізодів менше 1. Тепер: InvalidRecord; об'єкт не створюється.
+8. Viewer(name, cardId) - порожнє ім'я чи від'ємний номер абонемента. Тепер: InvalidRecord; об'єкт не створюється.
+9. LibraryItem::setTitle, Film::setDirector, Film::setDuration - некоректне значення поля. Було: false. Тепер: InvalidRecord; сильна гарантія (перевірка до зміни поля).
+10. Film::addLicenses(n) - n <= 0. Було: false. Тепер: InvalidRecord; сильна гарантія.
+11. Film::issueLicense(), returnLicense() - немає вільної чи виданої ліцензії. Було і тепер: false, бо це звичайний стан фільму, а не помилка; сильна гарантія.
+12. operator>>(istream&, Film&) - порушений формат рядка. Було і тепер: failbit, як заведено для потоків (тести ЛР5). У lab10 рядок файлу каталогу розбирає parseFilm, пошкоджений рядок - StorageError з номером рядка, завантаження пропускає запис; базова гарантія для каталогу.
+13. lab05: std::ifstream in("catalog.txt") - файл не відкрився. Без змін (програма ЛР5); у lab10 файл каталогу подається через перенаправлення <.
+14. Library::longestViewing() - порожній каталог. Було і тепер: nullptr без винятку; сильна гарантія.
+15. Library::importBatch(batch) - код із партії вже є в каталозі чи в партії. Нова операція: DuplicateId; сильна гарантія (копія і swap).
