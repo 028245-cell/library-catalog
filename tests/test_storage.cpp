@@ -126,3 +126,39 @@ TEST_CASE("атомарність: виняток із serialize третьог�
     CHECK(readFile(path) == before);
     CHECK_FALSE(std::filesystem::exists(path + ".tmp"));
 }
+
+// Записи каталогу в байтах формату файлу: однакові байти - однакові каталоги
+static std::string bytesOf(const Library& lib) {
+    std::stringstream ss;
+    for (const auto& item : lib) item->serialize(ss);
+    return ss.str();
+}
+
+// Замінити вміст файлу заданими байтами
+static void writeFile(const std::string& path, const std::string& bytes) {
+    std::ofstream out(path, std::ios::binary);
+    out.write(bytes.data(), static_cast<std::streamsize>(bytes.size()));
+}
+
+TEST_CASE("завантаження коректного файлу дає той самий каталог") {
+    const std::string path = tempPath("lr12_load.dat");
+    const CatalogStorage storage;
+    const Library saved = threeFilms();
+    storage.save(saved, path);
+    Library loaded;
+    storage.load(loaded, path);
+    CHECK(loaded.size() == saved.size());
+    CHECK(bytesOf(loaded) == bytesOf(saved));
+}
+
+TEST_CASE("обірваний файл: StorageError, розмір каталогу не змінився") {
+    const std::string path = tempPath("lr12_cut.dat");
+    const CatalogStorage storage;
+    storage.save(threeFilms(), path);
+    const std::string bytes = readFile(path);
+    writeFile(path, bytes.substr(0, bytes.size() - 5)); // без останніх 5 байтів
+    Library lib;
+    lib.add(std::make_unique<Film>("Кіборги", "Ахтем Сеітаблаєв", 2017, 113, "F-005"));
+    CHECK_THROWS_AS(storage.load(lib, path), StorageError);
+    CHECK(lib.size() == 1);
+}

@@ -8,4 +8,5 @@
 class CatalogStorage {
 public:
     void save(const Library& lib, const std::string& path) const;
+    void load(Library& lib, const std::string& path) const; // сильна гарантія
 };

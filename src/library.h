@@ -45,6 +45,7 @@ public:
     const_iterator begin() const noexcept { return items_.begin(); }
     const_iterator end() const noexcept { return items_.end(); }
     void load(std::vector<std::unique_ptr<LibraryItem>> items); // завантаження з reserve
+    void replaceAll(std::vector<std::unique_ptr<LibraryItem>> items); // ЛР12: сильна гарантія
 
     // ЛР9 крок 3: пошук і перевірки через алгоритми
     using Pred = std::function<bool(const LibraryItem&)>;

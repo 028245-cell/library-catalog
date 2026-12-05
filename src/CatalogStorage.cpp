@@ -54,3 +54,38 @@ void CatalogStorage::save(const Library& lib, const std::string& path) const {
         throw StorageError("каталог не збережено: " + std::string(e.what()));
     }
 }
+
+// Записи читаються в тимчасовий вектор і лише після всіх перевірок замінюють
+// вміст каталогу. На будь-якій відмові - StorageError, lib не змінюється.
+void CatalogStorage::load(Library& lib, const std::string& path) const {
+    std::ifstream in(path, std::ios::binary);
+    if (!in) {
+        throw StorageError("не вдалося відкрити для читання: " + path);
+    }
+    std::string signature(kSignature.size(), '\0');
+    in.read(signature.data(), signature.size());
+    if (!in || signature != kSignature) {
+        throw StorageError("це не файл каталогу: " + path);
+    }
+    const std::uint16_t version = readU16(in);
+    if (version > kVersion) {
+        throw StorageError("версія формату " + std::to_string(version) +
+                           " новіша за відому програмі " + std::to_string(kVersion));
+    }
+    const std::uint32_t count = readU32(in);
+    if (count > bytesLeft(in)) { // кожен запис займає більше одного байта
+        throw StorageError("лічильник записів більший за розмір файлу: " + std::to_string(count));
+    }
+    std::vector<std::unique_ptr<LibraryItem>> loaded;
+    loaded.reserve(count);
+    for (std::uint32_t i = 0; i < count; ++i) {
+        auto item = makeItem(readU16(in)); // кине на чужому тезі
+        item->deserialize(in);
+        loaded.push_back(std::move(item));
+    }
+    in.get(); // після останнього запису має бути кінець файлу
+    if (!in.eof()) {
+        throw StorageError("після " + std::to_string(count) + " записів у файлі лишилися зайві байти");
+    }
+    lib.replaceAll(std::move(loaded)); // точка коміту
+}

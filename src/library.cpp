@@ -198,3 +198,13 @@ void Library::importBatch(const std::vector<Film>& batch) {
     items_.swap(items); // точка коміту: swap не кидає
     index_.swap(index); // не кидає
 }
+
+// ===== ЛР12: заміна вмісту після завантаження з файлу =====
+
+// Індекс за кодом не читається з файлу, а будується з нових записів.
+void Library::replaceAll(std::vector<std::unique_ptr<LibraryItem>> items) {
+    std::map<std::string, std::size_t> index;
+    for (std::size_t i = 0; i < items.size(); ++i) index.emplace(items[i]->id(), i); // може кинути
+    items_.swap(items); // точка коміту: swap не кидає
+    index_.swap(index); // не кидає
+}
